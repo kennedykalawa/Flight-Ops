@@ -57,6 +57,34 @@ function formatReg(r) {
   return s ? `5Y-${s}` : '';
 }
 function normalizeReg(r) { return formatReg(r) || (r||'').toUpperCase().trim(); }
+
+const IATA_TO_ICAO = {
+  // Kenya
+  'NBO':'HKJK','WIL':'HKNW','MBA':'HKMO','KIS':'HKKI',
+  'EDL':'HKEL','MYD':'HKML','UKA':'HKUK','LAU':'HKLU',
+  // Tanzania
+  'DAR':'HTDA','JRO':'HTKJ','ZNZ':'HTZA','MWZ':'HTMW','ARK':'HTAR',
+  // Uganda
+  'EBB':'HUEN',
+  // Rwanda
+  'KGL':'HRYR',
+  // Ethiopia
+  'ADD':'HAAB','DIR':'HADR',
+  // South Sudan
+  'JUB':'HJJJ','MAK':'HJMK','WUU':'HJWW',
+  // Somalia
+  'MGQ':'HCMM','BBO':'HCMI','BSA':'HCMF','GGR':'HCGR','KMU':'HCMK',
+  // Burundi
+  'BJM':'HBBA','GID':'HBBE',
+  // DRC Congo
+  'FIH':'FZAA','NLO':'FZAB','FBM':'FZQA','GOM':'FZNA','FKI':'FZIC'
+};
+
+function toIcao(code) {
+  if (!code) return '';
+  const c = String(code).trim().toUpperCase();
+  return IATA_TO_ICAO[c] || c;
+}
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
