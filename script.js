@@ -172,10 +172,11 @@ function renderPreview() {
   const nameVal=document.getElementById('prepName').value;
   const sigVal=document.getElementById('prepSig').value;
   const title='JAMBOJET REPETITIVE ACTIVATION LIST FOR '+fmtDate(ds);
-  document.getElementById('pbDate').textContent=fmtDate(ds);
-  document.getElementById('emptyState').style.display='none';
   const filtered=getFiltered();
   const isFiltered=!!(filterText||filterColKey||sortCol!==null);
+  const countStr=isFiltered?`${filtered.length} of ${flights.length} flights`:`${flights.length} flights`;
+  document.getElementById('pbDate').textContent=`${fmtDate(ds)} • ${countStr}`;
+  document.getElementById('emptyState').style.display='none';
   const COLS=BASE_LABELS.concat(extraCols.map(c=>c.label));
   const FIELDS=BASE_FIELDS.concat(extraCols.map((_,i)=>`extra_${i}`));
   let tbody='',prev=null;

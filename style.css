@@ -170,3 +170,32 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
 }
 .me:hover { border-color: var(--pink); color: var(--pink); transform: translateY(-1px); }
 .mee a { text-decoration: none; }
+
+/* PRINT STYLES */
+@media print {
+  header, .sidebar, .preview-bar, .ctx-menu, .toast {
+    display: none !important;
+  }
+  body, .app, .preview-area, .preview-scroll {
+    background: #fff !important;
+    color: #000 !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .rpl-doc {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    min-width: 100% !important;
+    width: 100% !important;
+    page-break-inside: auto;
+  }
+  .rpl-table tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+  .rpl-table thead {
+    display: table-header-group;
+  }
+}
