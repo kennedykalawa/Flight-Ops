@@ -10,8 +10,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
 
 <!-- Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -39,7 +38,7 @@
       <div class="sec-label">01 Upload File</div>
       <div class="drop-zone" id="dropZone">
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
-        <span class="drop-icon">📂</span>
+        <span class="drop-icon"><i data-lucide="folder-up"></i></span>
         <p><strong>Drop file here</strong><br>or click to browse</p>
         <div class="badges">
           <span class="badge">XLSX</span>
@@ -48,12 +47,12 @@
         </div>
       </div>
       <div class="file-info" id="fileInfo" style="display:none">
-        <span class="fi-icon">📋</span>
+        <span class="fi-icon"><i data-lucide="clipboard-list"></i></span>
         <div style="flex:1;min-width:0">
           <div class="fi-name" id="fiName"></div>
           <div class="fi-count" id="fiCount"></div>
         </div>
-        <button class="btn-x" id="btnClear" title="Remove">✕</button>
+        <button class="btn-x" id="btnClear" title="Remove"><i data-lucide="x"></i></button>
       </div>
     </div>
 
@@ -82,9 +81,9 @@
     <div>
       <div class="sec-label">04 Export & Actions</div>
       <div class="btn-group">
-        <button class="btn btn-ghost" id="btnSort" disabled>🔄 &nbsp;Re-sort by Registration</button>
-        <button class="btn btn-ghost" id="btnAddRow" disabled>Add Row</button>
-        <button class="btn btn-ghost" id="btnAddCol" disabled>Add Column</button>
+        <button class="btn btn-ghost" id="btnSort" disabled><i data-lucide="refresh-cw"></i> Re-sort by Registration</button>
+        <button class="btn btn-ghost" id="btnAddRow" disabled><i data-lucide="plus"></i> Add Row</button>
+        <button class="btn btn-ghost" id="btnAddCol" disabled><i data-lucide="columns-3"></i> Add Column</button>
         
         <div style="display:flex; flex-direction:column; gap:4px; margin-top:4px;">
           <label style="font-size:0.6rem; color:var(--muted); letter-spacing:1px;">ADVANCED SORT</label>
@@ -101,13 +100,13 @@
               <option value="asc">Asc</option>
               <option value="desc">Desc</option>
             </select>
-            <button class="btn btn-ghost btn-sm" id="btnSimpleSort" disabled style="flex-shrink: 0;">Sort</button>
+            <button class="btn btn-ghost btn-sm" id="btnSimpleSort" disabled style="flex-shrink: 0;"><i data-lucide="arrow-down-up"></i> Sort</button>
           </div>
         </div>
 
-        <button class="btn btn-pink" id="btnXlsx" disabled style="margin-top:8px;">⬇ &nbsp;Download Excel (.xlsx)</button>
-        <button class="btn btn-ghost" id="btnPdf" disabled>⬇ &nbsp;Download PDF (A4 Landscape)</button>
-        <button class="btn btn-ghost" id="btnCopyTable" disabled>📋 Copy Table to Clipboard</button>
+        <button class="btn btn-pink" id="btnXlsx" disabled style="margin-top:8px;"><i data-lucide="file-spreadsheet"></i> Download Excel (.xlsx)</button>
+        <button class="btn btn-ghost" id="btnPdf" disabled><i data-lucide="file-text"></i> Download PDF (A4 Landscape)</button>
+        <button class="btn btn-ghost" id="btnCopyTable" disabled><i data-lucide="clipboard-copy"></i> Copy Table to Clipboard</button>
       </div>
       <div class="mee" style="margin-top:1rem">
         <button class="me"><a href="https://kennedykalawa.github.io/portfolio-sample/">Made by Ktec</a></button>
@@ -122,7 +121,7 @@
       <div class="sec-label">01 Upload Tracking Data</div>
       <div class="drop-zone" id="tracking-drop-zone">
         <input type="file" id="tracking-file-input" multiple accept=".csv,.xlsx,.xls">
-        <span class="drop-icon">📁</span>
+        <span class="drop-icon"><i data-lucide="folder-up"></i></span>
         <p><strong>Drop files or folder</strong><br>or click to browse</p>
         <div class="badges">
           <span class="badge">CSV</span>
@@ -132,16 +131,16 @@
       <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem;">
         <label class="btn btn-ghost btn-sm" style="flex: 1; cursor: pointer; text-align: center;">
           <input type="file" id="tracking-folder-input" webkitdirectory directory multiple style="display: none;">
-          📁 Select Folder
+          <i data-lucide="folder"></i> Select Folder
         </label>
       </div>
       <div class="file-info" id="tracking-file-info" style="display:none">
-        <span class="fi-icon">📊</span>
+        <span class="fi-icon"><i data-lucide="activity"></i></span>
         <div style="flex:1;min-width:0">
           <div class="fi-name" id="tracking-fiName">Processing files...</div>
           <div class="fi-count" id="tracking-fiCount"></div>
         </div>
-        <button class="btn-x" id="tracking-btnClear" title="Clear">✕</button>
+        <button class="btn-x" id="tracking-btnClear" title="Clear"><i data-lucide="x"></i></button>
       </div>
     </div>
 
@@ -165,7 +164,7 @@
     <div id="tracking-actions" style="display:none">
       <div class="sec-label">03 Export & Actions</div>
       <div class="btn-group">
-        <button class="btn btn-ghost" id="tracking-add-row">Add Row</button>
+        <button class="btn btn-ghost" id="tracking-add-row"><i data-lucide="plus"></i> Add Row</button>
         
         <div style="display:flex; flex-direction:column; gap:4px; margin-top:4px;">
           <label style="font-size:0.6rem; color:var(--muted); letter-spacing:1px;">ADVANCED SORT</label>
@@ -190,12 +189,12 @@
               <option value="asc">Asc</option>
               <option value="desc">Desc</option>
             </select>
-            <button class="btn btn-ghost btn-sm" id="tracking-btnSort" style="flex-shrink: 0;">Sort</button>
+            <button class="btn btn-ghost btn-sm" id="tracking-btnSort" style="flex-shrink: 0;"><i data-lucide="arrow-down-up"></i> Sort</button>
           </div>
         </div>
 
-        <button class="btn btn-pink" id="tracking-export-pdf" style="margin-top: 8px;">⬇ &nbsp;Download PDF Report</button>
-        <button class="btn btn-ghost" id="tracking-export-excel">⬇ &nbsp;Download Excel (.xlsx)</button>
+        <button class="btn btn-pink" id="tracking-export-pdf" style="margin-top: 8px;"><i data-lucide="file-text"></i> Download PDF Report</button>
+        <button class="btn btn-ghost" id="tracking-export-excel"><i data-lucide="file-spreadsheet"></i> Download Excel (.xlsx)</button>
       </div>
     </div>
   </aside>
@@ -221,15 +220,15 @@
           <option value="eobt">EOBT</option>
           <option value="captain">Captain</option>
         </select>
-        <button class="btn btn-ghost btn-sm" id="btnClearFilter">✕</button>
-        <button class="btn btn-ghost btn-sm" id="btnAddSpacer">━ + Spacer</button>
-        <button class="btn btn-ghost btn-sm" id="btnClearSpacers">✕ Clear Spacers</button>
+        <button class="btn btn-ghost btn-sm" id="btnClearFilter"><i data-lucide="x"></i></button>
+        <button class="btn btn-ghost btn-sm" id="btnAddSpacer"><i data-lucide="separator-horizontal"></i> + Spacer</button>
+        <button class="btn btn-ghost btn-sm" id="btnClearSpacers"><i data-lucide="trash-2"></i> Clear Spacers</button>
       </div>
       <span class="pb-label" id="pbDate"></span>
     </div>
     <div class="preview-scroll">
       <div class="empty" id="emptyState">
-        <div class="empty-icon">✈</div>
+        <div class="empty-icon"><i data-lucide="plane"></i></div>
         <h3>No data loaded</h3>
         <p>Upload your RPP spreadsheet or CSV to generate and preview the Repetitive Plan List in real time.</p>
       </div>
@@ -257,13 +256,13 @@
           <option value="Speed">Speed</option>
           <option value="Direction">Direction</option>
         </select>
-        <button class="btn btn-ghost btn-sm" id="tracking-btnClearFilter">✕</button>
+        <button class="btn btn-ghost btn-sm" id="tracking-btnClearFilter"><i data-lucide="x"></i></button>
       </div>
       <span class="pb-label" id="tracking-row-count"></span>
     </div>
     <div class="preview-scroll">
       <div class="empty" id="tracking-emptyState">
-        <div class="empty-icon">🛰</div>
+        <div class="empty-icon"><i data-lucide="radar"></i></div>
         <h3>No tracking data</h3>
         <p>Upload CSV or Excel tracking files to generate a consolidated report.</p>
       </div>
@@ -292,22 +291,22 @@
 
 <!-- Context Menu -->
 <div class="ctx-menu" id="ctxMenu">
-  <div class="ctx-item" id="ctxCopy">📋 Copy Cell</div>
-  <div class="ctx-item" id="ctxCopyRow">📄 Copy Row</div>
-  <div class="ctx-item" id="ctxCopyCol">📊 Copy Column</div>
+  <div class="ctx-item" id="ctxCopy"><i data-lucide="copy"></i> Copy Cell</div>
+  <div class="ctx-item" id="ctxCopyRow"><i data-lucide="rows-3"></i> Copy Row</div>
+  <div class="ctx-item" id="ctxCopyCol"><i data-lucide="columns-3"></i> Copy Column</div>
   <div class="ctx-sep"></div>
-  <div class="ctx-item" id="ctxPaste">📋 Paste (from Clipboard)</div>
-  <div class="ctx-item" id="ctxPasteRow">📌 Paste Row Below</div>
-  <div class="ctx-item" id="ctxFillCol">🧪 Fill Column (with this value)</div>
+  <div class="ctx-item" id="ctxPaste"><i data-lucide="clipboard-paste"></i> Paste (from Clipboard)</div>
+  <div class="ctx-item" id="ctxPasteRow"><i data-lucide="arrow-down-to-line"></i> Paste Row Below</div>
+  <div class="ctx-item" id="ctxFillCol"><i data-lucide="paint-bucket"></i> Fill Column (with this value)</div>
   <div class="ctx-sep"></div>
-  <div class="ctx-item" id="ctxClearCell">🧹 Clear Cell</div>
-  <div class="ctx-item" id="ctxDelRow">🗑 Delete Row</div>
-  <div class="ctx-item ctx-danger" id="ctxDelCol">🗑 Delete Column</div>
+  <div class="ctx-item" id="ctxClearCell"><i data-lucide="eraser"></i> Clear Cell</div>
+  <div class="ctx-item" id="ctxDelRow"><i data-lucide="trash-2"></i> Delete Row</div>
+  <div class="ctx-item ctx-danger" id="ctxDelCol"><i data-lucide="trash-2"></i> Delete Column</div>
   <div class="ctx-sep"></div>
-  <div class="ctx-item" id="ctxInsAbove">⬆ Insert Row Above</div>
-  <div class="ctx-item" id="ctxInsBelow">⬇ Insert Row Below</div>
-  <div class="ctx-item" id="ctxInsSpacer">━ Insert Spacer Here</div>
-  <div class="ctx-item" id="ctxRemSpacer">🗑 Remove Spacer Above</div>
+  <div class="ctx-item" id="ctxInsAbove"><i data-lucide="arrow-up-to-line"></i> Insert Row Above</div>
+  <div class="ctx-item" id="ctxInsBelow"><i data-lucide="arrow-down-to-line"></i> Insert Row Below</div>
+  <div class="ctx-item" id="ctxInsSpacer"><i data-lucide="separator-horizontal"></i> Insert Spacer Here</div>
+  <div class="ctx-item" id="ctxRemSpacer"><i data-lucide="minus"></i> Remove Spacer Above</div>
 </div>
 
 <div class="toast" id="toast"></div>

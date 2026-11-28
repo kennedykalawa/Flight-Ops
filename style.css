@@ -141,6 +141,48 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
 .ctx-sep{height:1px;background:var(--border);margin:.25rem 0}
 .ctx-danger{color:#ff6b6b !important}
 
+/* ICONS (Lucide) */
+.lucide {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+  vertical-align: middle;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.btn .lucide {
+  margin-right: 4px;
+}
+.drop-icon .lucide {
+  width: 2.5rem;
+  height: 2.5rem;
+  stroke-width: 1.5;
+  color: var(--pink);
+}
+.fi-icon .lucide {
+  width: 1.3rem;
+  height: 1.3rem;
+  color: var(--pink);
+}
+.empty-icon .lucide {
+  width: 3.5rem;
+  height: 3.5rem;
+  stroke-width: 1.2;
+  opacity: 0.35;
+  color: var(--text);
+}
+.ctx-item .lucide {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+.ctx-item:hover .lucide {
+  color: var(--pink);
+}
+.ctx-danger .lucide {
+  color: #ff6b6b !important;
+}
+
 /* Toast */
 .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--pink);color:var(--text);padding:.65rem 1.1rem;border-radius:8px;font-size:.78rem;transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4);pointer-events:none}
 .toast.show{transform:translateY(0);opacity:1}
