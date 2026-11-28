@@ -180,41 +180,6 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
 ::-webkit-scrollbar-thumb{background:#2A2A2A;border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:#E91E8C}
 
-/* Advanced Sort Card */
-.sort-card {
-  background: #1E1E1E;
-  border: 1px solid #2A2A2A;
-  border-radius: 8px;
-  padding: 0.75rem;
-  margin-top: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-.sort-card-title {
-  font-family: 'DM Mono', monospace;
-  font-size: 0.62rem;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: #777;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.sort-card-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.45rem;
-}
-.sort-card-grid .field label {
-  font-size: 0.65rem;
-}
-.sort-card-grid .field select,
-.sort-card-grid .field input {
-  padding: 0.35rem 0.5rem;
-  font-size: 0.75rem;
-}
-
 /* Modals & Dialogs */
 .modal-overlay {
   position: fixed;
