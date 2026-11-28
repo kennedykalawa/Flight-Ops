@@ -135,6 +135,54 @@ header{background:#161616;border-bottom:1px solid #2A2A2A;padding:0 1.5rem;displ
 .filter-bar input::placeholder{color:#777}
 .filter-bar label{font-family:'DM Mono', monospace;font-size:.58rem;color:#777;letter-spacing:1px;white-space:nowrap}
 
+@media (max-width: 600px) {
+  .drop-zone { padding: 1.1rem 0.75rem; }
+  .field input, .field select {
+    font-size: 16px;
+    padding: 0.55rem 0.75rem;
+    min-height: 40px;
+  }
+  .btn {
+    min-height: 42px;
+    padding: 0.65rem 1rem;
+    font-size: 0.85rem;
+  }
+  .preview-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    padding: 0.75rem;
+  }
+  .pb-left {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .filter-bar {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .filter-bar input[type="text"] {
+    flex: 1 1 120px !important;
+    width: auto !important;
+    min-width: 100px;
+    font-size: 16px;
+    padding: 0.45rem 0.6rem;
+  }
+  .filter-bar select {
+    flex: 1 1 110px;
+    font-size: 16px;
+    padding: 0.45rem 0.6rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .stats-grid { gap: 0.35rem; }
+  .stat { padding: 0.45rem 0.5rem; }
+  .stat .v { font-size: 1.3rem; }
+}
+
 .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#777;gap:.75rem;text-align:center;padding:2rem}
 .empty-icon{font-size:3.5rem;opacity:.2}
 .empty h3{font-size:.95rem;font-weight:500;color:#F0F0F0;opacity:.4}
