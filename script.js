@@ -317,7 +317,12 @@ function updateStats() {
   document.getElementById('sRoutes').textContent=new Set(flights.map(f=>f.dep+f.dest).filter(Boolean)).size;
 }
 function defaultSort() {
-  flights.sort((a,b)=>{ const ra=normalizeReg(a.reg),rb=normalizeReg(b.reg); if(ra<rb)return -1; if(ra>rb)return 1; return 0; });
+  flights.sort((a,b)=>{
+    const ra=normalizeReg(a.reg), rb=normalizeReg(b.reg);
+    if(ra !== rb) return ra.localeCompare(rb);
+    const ta=String(a.eobt||'').trim(), tb=String(b.eobt||'').trim();
+    return ta.localeCompare(tb);
+  });
 }
 function getFiltered() {
   let res = flights.map((f,i)=>({...f,_i:i}));
