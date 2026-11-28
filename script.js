@@ -333,7 +333,17 @@ function getFiltered() {
   if (sortCol!==null) {
     const fields=BASE_FIELDS.concat(extraCols.map((_,i)=>`extra_${i}`));
     const key=fields[sortCol];
-    res.sort((a,b)=>{ const gv=o=>key.startsWith('extra_')?(o.extras&&o.extras[parseInt(key.split('_')[1])]||''):(o[key]||''); const va=gv(a).toString().toLowerCase(),vb=gv(b).toString().toLowerCase(); return sortDir==='asc'?va.localeCompare(vb):vb.localeCompare(va); });
+    res.sort((a,b)=>{
+      const gv=o=>key.startsWith('extra_')?(o.extras&&o.extras[parseInt(key.split('_')[1])]||''):(o[key]||'');
+      const va=gv(a).toString().toLowerCase(), vb=gv(b).toString().toLowerCase();
+      if (va !== vb) return sortDir==='asc'?va.localeCompare(vb):vb.localeCompare(va);
+      if (key === 'reg') {
+        return (a.eobt || '').toString().localeCompare((b.eobt || '').toString());
+      }
+      const ra = normalizeReg(a.reg), rb = normalizeReg(b.reg);
+      if (ra !== rb) return ra.localeCompare(rb);
+      return (a.eobt || '').toString().localeCompare((b.eobt || '').toString());
+    });
   }
   return res;
 }
@@ -672,8 +682,15 @@ function getFilteredTracking() {
     const key=TRACKING_FIELDS[trackingSortCol];
     res.sort((a,b)=>{
       let va=a[key]||'',vb=b[key]||'';
-      if (key==='timestamp'||key==='altitude'||key==='speed'||key==='direction') { va=parseFloat(va)||0;vb=parseFloat(vb)||0; return trackingSortDir==='asc'?va-vb:vb-va; }
-      return trackingSortDir==='asc'?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
+      let diff=0;
+      if (key==='timestamp'||key==='altitude'||key==='speed'||key==='direction') {
+        va=parseFloat(va)||0;vb=parseFloat(vb)||0;
+        diff=trackingSortDir==='asc'?va-vb:vb-va;
+      } else {
+        diff=trackingSortDir==='asc'?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
+      }
+      if (diff!==0) return diff;
+      return (parseFloat(a.timestamp)||0)-(parseFloat(b.timestamp)||0);
     });
   }
   return res;
