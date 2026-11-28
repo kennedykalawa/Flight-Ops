@@ -150,7 +150,7 @@ function renderAirportTable(query = '') {
            a.iata.toLowerCase().includes(q);
   });
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:1.5rem;">No matching airport codes found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#777; padding:1.5rem;">No matching airport codes found.</td></tr>';
     return;
   }
   tbody.innerHTML = list.map(a => `
