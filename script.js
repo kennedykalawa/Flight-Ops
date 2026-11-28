@@ -148,8 +148,11 @@ function parseRows(rows, filename) {
       const rawReg = cols[mapping.reg]||'';
       const rawQbd = mapping.qbd!=null?cols[mapping.qbd]:'';
       const rawTcas = mapping.tcas!=null?cols[mapping.tcas]:'';
-      const fobj = {callSign:cs,reg:formatReg(rawReg)||rawReg,type:cols[mapping.type]||'',dep:cols[mapping.dep]||'',
-        dest:cols[mapping.dest]||'',altn:cols[mapping.altn]||'',eobt:cols[mapping.eobt]||'',qbd:rawQbd||'0400',
+      const rawDep = cols[mapping.dep]||'';
+      const rawDest = cols[mapping.dest]||'';
+      const rawAltn = cols[mapping.altn]||'';
+      const fobj = {callSign:cs,reg:formatReg(rawReg)||rawReg,type:cols[mapping.type]||'',
+        dep:toIcao(rawDep),dest:toIcao(rawDest),altn:toIcao(rawAltn),eobt:cols[mapping.eobt]||'',qbd:rawQbd||'0400',
         rvsm:cols[mapping.rvsm]||'-',tcas:rawTcas||'EQPD',captain:cols[mapping.captain]||'',extras:[]};
       for (let k=0; k<cols.length; k++) {
         if (!Object.values(mapping).includes(k)&&k>maxKnownIdx) fobj.extras.push(cols[k]||'');
