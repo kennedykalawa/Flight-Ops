@@ -296,6 +296,9 @@ document.getElementById('btnPdf').addEventListener('click',()=>{
   const nameVal=document.getElementById('prepName').value;
   const sigVal=document.getElementById('prepSig').value;
   const title='JAMBOJET REPETITIVE ACTIVATION LIST FOR '+fmtDate(ds);
+  const filtered=getFiltered();
+  if(!filtered.length){showToast('No flights match current filter.');return;}
+  const isFiltered=!!(filterText||filterColKey||sortCol!==null);
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   const W=297,M=8;
   try{doc.addImage(LOGO_SRC,'JPEG',W/2-35,2,70,14);}
@@ -306,10 +309,11 @@ document.getElementById('btnPdf').addEventListener('click',()=>{
   doc.text(title,W/2,y+5,{align:'center'});doc.line(M,y+7,W-M,y+7);y+=9;
   const COLS=BASE_LABELS.concat(extraCols.map(c=>c.label));
   const body=[];let prev=null;
-  for (const f of flights) {
-    const crn=normalizeReg(f.reg);
-    if (prev!==null&&crn!==prev) body.push([{content:'',colSpan:COLS.length,styles:{fillColor:[200,200,200],minCellHeight:1,cellPadding:0,lineWidth:0}}]);
-    body.push(BASE_FIELDS.map(k=>f[k]||'').concat(extraCols.map((_,i)=>f.extras&&f.extras[i]||'')));
+  for(let i=0;i<filtered.length;i++){
+    const f=filtered[i], oi=f._i, crn=normalizeReg(f.reg);
+    if(!isFiltered&&prev!==null&&crn!==prev) body.push([{content:'',colSpan:COLS.length,styles:{fillColor:[200,200,200],minCellHeight:1,cellPadding:0,lineWidth:0}}]);
+    if(spacers.has(oi)) body.push([{content:'',colSpan:COLS.length,styles:{fillColor:[220,220,220],minCellHeight:2,cellPadding:0,lineWidth:0}}]);
+    body.push(BASE_FIELDS.map(k=>f[k]||'').concat(extraCols.map((_,idx)=>f.extras&&f.extras[idx]||'')));
     prev=crn;
   }
   doc.autoTable({head:[COLS],body,startY:y,margin:{left:M,right:M},
@@ -318,10 +322,11 @@ document.getElementById('btnPdf').addEventListener('click',()=>{
     alternateRowStyles:{fillColor:[255,255,255]},
     columnStyles:{0:{cellWidth:22},1:{cellWidth:16},2:{cellWidth:13},3:{cellWidth:11},4:{cellWidth:11},5:{cellWidth:11},6:{cellWidth:15},7:{cellWidth:11},8:{cellWidth:11},9:{cellWidth:15},10:{cellWidth:'auto',halign:'left',fontStyle:'bold'}}
   });
-  const fy=doc.lastAutoTable.finalY+5;
+  let fy=doc.lastAutoTable.finalY+5;
+  if(fy>doc.internal.pageSize.getHeight()-25){doc.addPage();fy=20;}
   doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(31,31,31);
   doc.text(`NAME  :  ${nameVal}`,M,fy);doc.text(`SIGNATURE  :  ${sigVal}`,M,fy+5);
-  doc.save(`JMA_RPL_${ds}.pdf`); showToast('✓ PDF downloaded!');
+  doc.save(`JMA_RPL_${ds}.pdf`); showToast(`✓ PDF downloaded (${filtered.length} flights)!`);
 });
 
 
