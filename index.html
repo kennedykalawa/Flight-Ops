@@ -5,14 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Felix RPL Generator</title>
 
-<!-- External Libraries -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 
-<!-- Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="style.css">
@@ -32,9 +30,7 @@
 </header>
 
 <div class="app">
-  <!-- RPL MODULE SIDEBAR -->
   <aside class="sidebar" id="rpl-sidebar">
-    <!-- 01 Upload -->
     <div>
       <div class="sec-label">01 Upload File</div>
       <div class="drop-zone" id="dropZone">
@@ -57,7 +53,6 @@
       </div>
     </div>
 
-    <!-- 02 Info -->
     <div>
       <div class="sec-label">02 Document Info</div>
       <div class="fields-group">
@@ -67,7 +62,6 @@
       </div>
     </div>
 
-    <!-- 03 Stats -->
     <div id="statsWrap" style="display:none">
       <div class="sec-label">03 Summary</div>
       <div class="stats-grid">
@@ -78,7 +72,6 @@
       </div>
     </div>
 
-    <!-- 04 Actions -->
     <div>
       <div class="sec-label">04 Export & Actions</div>
       <div class="btn-group">
@@ -131,9 +124,7 @@
     </div>
   </aside>
 
-  <!-- TRACKING MODULE SIDEBAR -->
   <aside class="sidebar" id="tracking-sidebar" style="display: none;">
-    <!-- 01 Upload -->
     <div>
       <div class="sec-label">01 Upload Tracking Data</div>
       <div class="drop-zone" id="tracking-drop-zone">
@@ -161,7 +152,6 @@
       </div>
     </div>
 
-    <!-- 02 Config -->
     <div>
       <div class="sec-label">02 Report Options</div>
       <div class="fields-group">
@@ -177,7 +167,6 @@
       </div>
     </div>
 
-    <!-- 03 Actions -->
     <div id="tracking-actions" style="display:none">
       <div class="sec-label">03 Export & Actions</div>
       <div class="btn-group">
@@ -232,7 +221,6 @@
     </div>
   </aside>
 
-  <!-- RPL MAIN -->
   <main class="preview-area" id="rpl-main">
     <div class="preview-bar">
       <div class="pb-left">
@@ -269,7 +257,6 @@
     </div>
   </main>
 
-  <!-- TRACKING MAIN -->
   <main class="preview-area" id="tracking-main" style="display: none;">
     <div class="preview-bar">
       <div class="pb-left">
@@ -322,7 +309,6 @@
   </main>
 </div>
 
-<!-- Context Menu -->
 <div class="ctx-menu" id="ctxMenu">
   <div class="ctx-item" id="ctxCopy"><i data-lucide="copy"></i> Copy Cell</div>
   <div class="ctx-item" id="ctxCopyRow"><i data-lucide="rows-3"></i> Copy Row</div>
@@ -342,7 +328,6 @@
   <div class="ctx-item" id="ctxRemSpacer"><i data-lucide="minus"></i> Remove Spacer Above</div>
 </div>
 
-<!-- AIRPORT CODES DIRECTORY MODAL -->
 <div class="modal-overlay" id="airportModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -372,7 +357,6 @@
   </div>
 </div>
 
-<!-- PDF PREVIEW MODAL -->
 <div class="modal-overlay" id="pdfModal">
   <div class="modal-box modal-box-lg">
     <div class="modal-header">
@@ -388,7 +372,6 @@
   </div>
 </div>
 
-<!-- EXCEL PREVIEW MODAL -->
 <div class="modal-overlay" id="excelModal">
   <div class="modal-box modal-box-lg">
     <div class="modal-header">
