@@ -85,23 +85,37 @@
         <button class="btn btn-ghost" id="btnAddRow" disabled><i data-lucide="plus"></i> Add Row</button>
         <button class="btn btn-ghost" id="btnAddCol" disabled><i data-lucide="columns-3"></i> Add Column</button>
         
-        <div style="display:flex; flex-direction:column; gap:4px; margin-top:4px;">
-          <label style="font-size:0.6rem; color:var(--muted); letter-spacing:1px;">ADVANCED SORT</label>
-          <div style="display:flex; gap:4px; align-items:center; flex-wrap: wrap;">
-            <select id="simpleSortCol" style="flex:1; min-width: 120px;"></select>
-            <select id="simpleSortTransform" style="width:80px;">
-              <option value="none">None</option>
-              <option value="numeric">123</option>
-              <option value="letters">ABC</option>
-              <option value="keyword">Keyword</option>
-            </select>
-            <input type="text" id="sortKeyword" placeholder="Keyword..." style="width:80px; display:none; background:var(--surface2); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:0.75rem; padding:0.3rem;">
-            <select id="simpleSortDir" style="width:60px;">
-              <option value="asc">Asc</option>
-              <option value="desc">Desc</option>
-            </select>
-            <button class="btn btn-ghost btn-sm" id="btnSimpleSort" disabled style="flex-shrink: 0;"><i data-lucide="arrow-down-up"></i> Sort</button>
+        <div class="sort-card">
+          <div class="sort-card-title"><i data-lucide="arrow-down-up"></i> Advanced Sort</div>
+          <div class="sort-card-grid">
+            <div class="field">
+              <label>Column</label>
+              <select id="simpleSortCol"></select>
+            </div>
+            <div class="field">
+              <label>Order</label>
+              <select id="simpleSortDir">
+                <option value="asc">Ascending (A–Z)</option>
+                <option value="desc">Descending (Z–A)</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label>Transform</label>
+              <select id="simpleSortTransform">
+                <option value="none">Standard Text</option>
+                <option value="numeric">Numeric (123)</option>
+                <option value="letters">Letters Only (ABC)</option>
+                <option value="keyword">Contains Keyword</option>
+              </select>
+            </div>
+            <div class="field" id="sortKeywordWrap" style="grid-column: span 2; display: none;">
+              <label>Keyword</label>
+              <input type="text" id="sortKeyword" placeholder="Filter keyword...">
+            </div>
           </div>
+          <button class="btn btn-ghost btn-sm" id="btnSimpleSort" disabled style="margin-top: 4px; width: 100%;">
+            <i data-lucide="arrow-down-up"></i> Apply Sort
+          </button>
         </div>
 
         <button class="btn btn-pink" id="btnXlsx" disabled style="margin-top:8px;"><i data-lucide="file-spreadsheet"></i> Download Excel (.xlsx)</button>
@@ -166,31 +180,45 @@
       <div class="btn-group">
         <button class="btn btn-ghost" id="tracking-add-row"><i data-lucide="plus"></i> Add Row</button>
         
-        <div style="display:flex; flex-direction:column; gap:4px; margin-top:4px;">
-          <label style="font-size:0.6rem; color:var(--muted); letter-spacing:1px;">ADVANCED SORT</label>
-          <div style="display:flex; gap:4px; align-items:center; flex-wrap: wrap;">
-            <select id="tracking-sortCol" style="flex:1; min-width: 120px;">
-              <option value="Timestamp">Timestamp</option>
-              <option value="Date">Date</option>
-              <option value="UTC">UTC</option>
-              <option value="Callsign">Callsign</option>
-              <option value="Position">Position</option>
-              <option value="Altitude">Altitude</option>
-              <option value="Speed">Speed</option>
-              <option value="Direction">Direction</option>
-            </select>
-            <select id="tracking-sortTransform" style="width:80px;">
-              <option value="none">None</option>
-              <option value="numeric">123</option>
-              <option value="keyword">Keyword</option>
-            </select>
-            <input type="text" id="tracking-sortKeyword" placeholder="Keyword..." style="width:80px; display:none; background:var(--surface2); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:0.75rem; padding:0.3rem;">
-            <select id="tracking-sortDir" style="width:60px;">
-              <option value="asc">Asc</option>
-              <option value="desc">Desc</option>
-            </select>
-            <button class="btn btn-ghost btn-sm" id="tracking-btnSort" style="flex-shrink: 0;"><i data-lucide="arrow-down-up"></i> Sort</button>
+        <div class="sort-card">
+          <div class="sort-card-title"><i data-lucide="arrow-down-up"></i> Advanced Sort</div>
+          <div class="sort-card-grid">
+            <div class="field">
+              <label>Column</label>
+              <select id="tracking-sortCol">
+                <option value="Timestamp">Timestamp</option>
+                <option value="Date">Date</option>
+                <option value="UTC">UTC</option>
+                <option value="Callsign">Callsign</option>
+                <option value="Position">Position</option>
+                <option value="Altitude">Altitude</option>
+                <option value="Speed">Speed</option>
+                <option value="Direction">Direction</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Order</label>
+              <select id="tracking-sortDir">
+                <option value="asc">Ascending</option>
+                <option value="desc">Descending</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label>Transform</label>
+              <select id="tracking-sortTransform">
+                <option value="none">Standard</option>
+                <option value="numeric">Numeric (123)</option>
+                <option value="keyword">Contains Keyword</option>
+              </select>
+            </div>
+            <div class="field" id="tracking-sortKeywordWrap" style="grid-column: span 2; display: none;">
+              <label>Keyword</label>
+              <input type="text" id="tracking-sortKeyword" placeholder="Filter keyword...">
+            </div>
           </div>
+          <button class="btn btn-ghost btn-sm" id="tracking-btnSort" style="margin-top: 4px; width: 100%;">
+            <i data-lucide="arrow-down-up"></i> Apply Sort
+          </button>
         </div>
 
         <button class="btn btn-pink" id="tracking-export-pdf" style="margin-top: 8px;"><i data-lucide="file-text"></i> Download PDF Report</button>

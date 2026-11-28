@@ -312,7 +312,7 @@ document.getElementById('btnCopyTable').addEventListener('click',()=>{
 });
 
 // Advanced sort
-document.getElementById('simpleSortTransform').addEventListener('change',e=>{ document.getElementById('sortKeyword').style.display=e.target.value==='keyword'?'block':'none'; });
+document.getElementById('simpleSortTransform').addEventListener('change',e=>{ const wrap=document.getElementById('sortKeywordWrap'); if(wrap) wrap.style.display=e.target.value==='keyword'?'block':'none'; });
 document.getElementById('btnSimpleSort').addEventListener('click',()=>{
   const key=document.getElementById('simpleSortCol').value;
   const transform=document.getElementById('simpleSortTransform').value;
@@ -630,7 +630,7 @@ document.getElementById('tracking-filterCol').addEventListener('change',e=>{ tra
 document.getElementById('tracking-btnClearFilter').addEventListener('click',()=>{ trackingFilter=''; trackingFilterCol=''; document.getElementById('tracking-filterText').value=''; document.getElementById('tracking-filterCol').value=''; renderTrackingPreview(); });
 
 // Advanced sort
-document.getElementById('tracking-sortTransform').addEventListener('change',e=>{ document.getElementById('tracking-sortKeyword').style.display=e.target.value==='keyword'?'block':'none'; });
+document.getElementById('tracking-sortTransform').addEventListener('change',e=>{ const wrap=document.getElementById('tracking-sortKeywordWrap'); if(wrap) wrap.style.display=e.target.value==='keyword'?'block':'none'; });
 document.getElementById('tracking-btnSort').addEventListener('click',()=>{
   const key=document.getElementById('tracking-sortCol').value;
   const transform=document.getElementById('tracking-sortTransform').value;

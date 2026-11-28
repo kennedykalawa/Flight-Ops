@@ -193,6 +193,54 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:var(--pink)}
 
+/* SORT CARD COMPONENT */
+.sort-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  margin-top: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.sort-card-title {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.sort-card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+.sort-card-grid .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.sort-card-grid .field label {
+  font-size: 0.58rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.sort-card-grid .field select,
+.sort-card-grid .field input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 0.72rem;
+  padding: 0.35rem 0.4rem;
+  width: 100%;
+}
+
 /* Ktec Tag */
 .me {
     background: var(--surface2); color: var(--text); border: 1px solid var(--border);
