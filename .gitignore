@@ -1,0 +1,12 @@
+# Temporary and lock files
+.~lock.*
+*.bak
+*.tmp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Editor and IDE
+.vscode/
+.idea/
