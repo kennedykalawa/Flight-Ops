@@ -242,7 +242,18 @@ document.getElementById('btnClearSpacers').addEventListener('click',()=>{ spacer
 document.getElementById('filterText').addEventListener('input',e=>{ filterText=e.target.value;renderPreview(); });
 document.getElementById('filterCol').addEventListener('change',e=>{ filterColKey=e.target.value;renderPreview(); });
 document.getElementById('btnClearFilter').addEventListener('click',()=>{ filterText='';filterColKey='';document.getElementById('filterText').value='';document.getElementById('filterCol').value='';renderPreview(); });
-document.getElementById('btnCopyTable').addEventListener('click',()=>{ const tbl=document.getElementById('editableTable');if(!tbl)return;let tsv=BASE_LABELS.join('\t')+'\n';flights.forEach(f=>{tsv+=BASE_FIELDS.map(k=>f[k]||'').join('\t')+'\n';});navigator.clipboard?.writeText(tsv).catch(()=>{});showToast('✓ Table copied to clipboard'); });
+document.getElementById('btnCopyTable').addEventListener('click',()=>{
+  const tbl=document.getElementById('editableTable');if(!tbl)return;
+  const filtered=getFiltered();
+  if(!filtered.length){showToast('No flights match current filter.');return;}
+  const COLS=BASE_LABELS.concat(extraCols.map(c=>c.label));
+  let tsv=COLS.join('\t')+'\n';
+  filtered.forEach(f=>{
+    const rowVals=BASE_FIELDS.map(k=>f[k]||'').concat(extraCols.map((_,i)=>f.extras&&f.extras[i]||''));
+    tsv+=rowVals.join('\t')+'\n';
+  });
+  navigator.clipboard?.writeText(tsv).catch(()=>{});showToast(`✓ Copied ${filtered.length} rows to clipboard`);
+});
 
 // Advanced sort
 document.getElementById('simpleSortTransform').addEventListener('change',e=>{ document.getElementById('sortKeyword').style.display=e.target.value==='keyword'?'block':'none'; });
@@ -270,13 +281,17 @@ document.getElementById('btnXlsx').addEventListener('click',()=>{
   const nameVal=document.getElementById('prepName').value;
   const sigVal=document.getElementById('prepSig').value;
   const title='JAMBOJET REPETITIVE ACTIVATION LIST FOR '+fmtDate(ds);
+  const filtered=getFiltered();
+  if(!filtered.length){showToast('No flights match current filter.');return;}
+  const isFiltered=!!(filterText||filterColKey||sortCol!==null);
   const COLS=BASE_LABELS.concat(extraCols.map(c=>c.label));
   const aoa=[[title,...Array(COLS.length-1).fill('')],Array(COLS.length).fill(''),COLS];
   let prev=null;
-  for (const f of flights) {
-    const crn=normalizeReg(f.reg);
-    if (prev!==null&&crn!==prev) aoa.push(Array(COLS.length).fill(''));
-    aoa.push(BASE_FIELDS.map(k=>f[k]||'').concat(extraCols.map((_,i)=>f.extras&&f.extras[i]||'')));
+  for(let i=0;i<filtered.length;i++){
+    const f=filtered[i], oi=f._i, crn=normalizeReg(f.reg);
+    if(!isFiltered&&prev!==null&&crn!==prev) aoa.push(Array(COLS.length).fill(''));
+    if(spacers.has(oi)) aoa.push(Array(COLS.length).fill(''));
+    aoa.push(BASE_FIELDS.map(k=>f[k]||'').concat(extraCols.map((_,idx)=>f.extras&&f.extras[idx]||'')));
     prev=crn;
   }
   aoa.push(Array(COLS.length).fill(''));
@@ -286,7 +301,7 @@ document.getElementById('btnXlsx').addEventListener('click',()=>{
   ws['!cols']=[{wch:14},{wch:10},{wch:8},{wch:6},{wch:6},{wch:6},{wch:8},{wch:6},{wch:6},{wch:8},{wch:22}];
   ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:COLS.length-1}},{s:{r:1,c:0},e:{r:1,c:COLS.length-1}}];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'RPL_Output');
-  XLSX.writeFile(wb,`JMA_RPL_${ds}.xlsx`); showToast('✓ Excel downloaded!');
+  XLSX.writeFile(wb,`JMA_RPL_${ds}.xlsx`); showToast(`✓ Excel downloaded (${filtered.length} flights)!`);
 });
 
 // ── RPL PDF EXPORT ───────────────────────────────────────────────────────────
