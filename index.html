@@ -26,6 +26,7 @@
   <nav class="module-nav">
     <button class="nav-btn active" data-module="rpl">RPL Generator</button>
     <button class="nav-btn" data-module="tracking">Tracking Report</button>
+    <button class="nav-btn" id="btnAirportCodes"><i data-lucide="book-open"></i> Airport Codes</button>
   </nav>
   <div class="header-right">FLIGHT OPS // UNIFIED TOOLS</div>
 </header>
@@ -335,6 +336,36 @@
   <div class="ctx-item" id="ctxInsBelow"><i data-lucide="arrow-down-to-line"></i> Insert Row Below</div>
   <div class="ctx-item" id="ctxInsSpacer"><i data-lucide="separator-horizontal"></i> Insert Spacer Here</div>
   <div class="ctx-item" id="ctxRemSpacer"><i data-lucide="minus"></i> Remove Spacer Above</div>
+</div>
+
+<!-- AIRPORT CODES DIRECTORY MODAL -->
+<div class="modal-overlay" id="airportModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><i data-lucide="book-open"></i> Airport Codes Directory (IATA &harr; ICAO)</div>
+      <button class="btn-x" id="btnCloseAirportModal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="airport-search-wrap">
+        <input type="text" id="airportSearchInput" placeholder="Search by city, airport, IATA (3-code), or ICAO (4-code)...">
+      </div>
+      <table class="airport-table">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>City / Airport</th>
+            <th>ICAO (4-Code)</th>
+            <th>IATA (3-Code)</th>
+          </tr>
+        </thead>
+        <tbody id="airportTableBody"></tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <span style="font-size:0.75rem; color:var(--muted); margin-right:auto;">Click any code badge to copy</span>
+      <button class="btn btn-ghost btn-sm" id="btnDismissAirportModal">Close</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>

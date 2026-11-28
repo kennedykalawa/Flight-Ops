@@ -92,6 +92,127 @@ function toIcao(code) {
   const c = String(code).trim().toUpperCase();
   return IATA_TO_ICAO[c] || c;
 }
+
+// ── REGIONAL AIRPORT DIRECTORY ───────────────────────────────────────────────
+const AIRPORT_LIST = [
+  // Kenya
+  { country: 'Kenya', name: 'Jomo Kenyatta International Airport (Nairobi)', icao: 'HKJK', iata: 'NBO' },
+  { country: 'Kenya', name: 'Wilson Airport (Nairobi)', icao: 'HKNW', iata: 'WIL' },
+  { country: 'Kenya', name: 'Moi International Airport (Mombasa)', icao: 'HKMO', iata: 'MBA' },
+  { country: 'Kenya', name: 'Kisumu International Airport (Kisumu)', icao: 'HKKI', iata: 'KIS' },
+  { country: 'Kenya', name: 'Eldoret International Airport (Eldoret)', icao: 'HKEL', iata: 'EDL' },
+  { country: 'Kenya', name: 'Malindi Airport (Malindi)', icao: 'HKML', iata: 'MYD' },
+  { country: 'Kenya', name: 'Ukunda Airport (Diani)', icao: 'HKUK', iata: 'UKA' },
+  { country: 'Kenya', name: 'Manda Airport (Lamu)', icao: 'HKLU', iata: 'LAU' },
+  // Tanzania
+  { country: 'Tanzania', name: 'Julius Nyerere International Airport (Dar es Salaam)', icao: 'HTDA', iata: 'DAR' },
+  { country: 'Tanzania', name: 'Kilimanjaro International Airport (Kilimanjaro/Arusha)', icao: 'HTKJ', iata: 'JRO' },
+  { country: 'Tanzania', name: 'Abeid Amani Karume International Airport (Zanzibar)', icao: 'HTZA', iata: 'ZNZ' },
+  { country: 'Tanzania', name: 'Mwanza Airport (Mwanza)', icao: 'HTMW', iata: 'MWZ' },
+  { country: 'Tanzania', name: 'Arusha Airport (Arusha)', icao: 'HTAR', iata: 'ARK' },
+  // Uganda
+  { country: 'Uganda', name: 'Entebbe International Airport (Entebbe/Kampala)', icao: 'HUEN', iata: 'EBB' },
+  // Rwanda
+  { country: 'Rwanda', name: 'Kigali International Airport (Kigali)', icao: 'HRYR', iata: 'KGL' },
+  // Ethiopia
+  { country: 'Ethiopia', name: 'Bole International Airport (Addis Ababa)', icao: 'HAAB', iata: 'ADD' },
+  { country: 'Ethiopia', name: 'Aba Tenna Dejazmach Yilma International Airport (Dire Dawa)', icao: 'HADR', iata: 'DIR' },
+  // South Sudan
+  { country: 'South Sudan', name: 'Juba International Airport (Juba)', icao: 'HJJJ', iata: 'JUB' },
+  { country: 'South Sudan', name: 'Malakal Airport (Malakal)', icao: 'HJMK', iata: 'MAK' },
+  { country: 'South Sudan', name: 'Wau Airport (Wau)', icao: 'HJWW', iata: 'WUU' },
+  // Somalia
+  { country: 'Somalia', name: 'Aden Adde International Airport (Mogadishu)', icao: 'HCMM', iata: 'MGQ' },
+  { country: 'Somalia', name: 'Egal International Airport (Hargeisa)', icao: 'HCMI', iata: 'BBO' },
+  { country: 'Somalia', name: 'Bosaso Airport (Bosaso)', icao: 'HCMF', iata: 'BSA' },
+  { country: 'Somalia', name: 'Garowe Airport (Garowe)', icao: 'HCGR', iata: 'GGR' },
+  { country: 'Somalia', name: 'Kismayo Airport (Kismayo)', icao: 'HCMK', iata: 'KMU' },
+  // Burundi
+  { country: 'Burundi', name: 'Melchior Ndadaye International (Bujumbura)', icao: 'HBBA', iata: 'BJM' },
+  { country: 'Burundi', name: 'Gitega Airport (Gitega)', icao: 'HBBE', iata: 'GID' },
+  // DRC Congo
+  { country: 'DRC Congo', name: 'N\'Djili International Airport (Kinshasa)', icao: 'FZAA', iata: 'FIH' },
+  { country: 'DRC Congo', name: 'N\'Dolo Airport (Kinshasa)', icao: 'FZAB', iata: 'NLO' },
+  { country: 'DRC Congo', name: 'Lubumbashi International Airport (Lubumbashi)', icao: 'FZQA', iata: 'FBM' },
+  { country: 'DRC Congo', name: 'Goma International Airport (Goma)', icao: 'FZNA', iata: 'GOM' },
+  { country: 'DRC Congo', name: 'Bangoka International Airport (Kisangani)', icao: 'FZIC', iata: 'FKI' }
+];
+
+function renderAirportTable(query = '') {
+  const tbody = document.getElementById('airportTableBody');
+  if (!tbody) return;
+  const q = query.trim().toLowerCase();
+  const list = AIRPORT_LIST.filter(a => {
+    if (!q) return true;
+    return a.country.toLowerCase().includes(q) ||
+           a.name.toLowerCase().includes(q) ||
+           a.icao.toLowerCase().includes(q) ||
+           a.iata.toLowerCase().includes(q);
+  });
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:1.5rem;">No matching airport codes found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(a => `
+    <tr>
+      <td><span class="airport-tag">${a.country}</span></td>
+      <td><strong>${a.name}</strong></td>
+      <td><span class="badge-icao" data-code="${a.icao}" title="Click to copy">${a.icao}</span></td>
+      <td><span class="badge-iata" data-code="${a.iata}" title="Click to copy">${a.iata}</span></td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('btnAirportCodes')?.addEventListener('click', () => {
+  renderAirportTable(document.getElementById('airportSearchInput')?.value || '');
+  document.getElementById('airportModal')?.classList.add('show');
+  refreshIcons();
+});
+
+document.getElementById('airportSearchInput')?.addEventListener('input', e => {
+  renderAirportTable(e.target.value);
+});
+
+document.getElementById('airportTableBody')?.addEventListener('click', e => {
+  const badge = e.target.closest('.badge-icao, .badge-iata');
+  if (badge && badge.dataset.code) {
+    navigator.clipboard?.writeText(badge.dataset.code).catch(() => {});
+    showToast(`✓ Copied ${badge.dataset.code} to clipboard`);
+  }
+});
+
+// ── MODAL MANAGEMENT ─────────────────────────────────────────────────────────
+function closeModal(modalId) {
+  const m = document.getElementById(modalId);
+  if (m) {
+    m.classList.remove('show');
+    if (modalId === 'pdfModal') {
+      const frame = document.getElementById('pdfModalFrame');
+      if (frame) frame.src = 'about:blank';
+    }
+  }
+}
+
+['airportModal', 'pdfModal', 'excelModal'].forEach(id => {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.addEventListener('click', e => {
+    if (e.target === modal) closeModal(id);
+  });
+});
+
+document.getElementById('btnCloseAirportModal')?.addEventListener('click', () => closeModal('airportModal'));
+document.getElementById('btnDismissAirportModal')?.addEventListener('click', () => closeModal('airportModal'));
+document.getElementById('btnClosePdfModal')?.addEventListener('click', () => closeModal('pdfModal'));
+document.getElementById('btnCloseExcelModal')?.addEventListener('click', () => closeModal('excelModal'));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal('airportModal');
+    closeModal('pdfModal');
+    closeModal('excelModal');
+  }
+});
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
