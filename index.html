@@ -119,9 +119,11 @@
           </button>
         </div>
 
-        <button class="btn btn-pink" id="btnXlsx" disabled style="margin-top:8px;"><i data-lucide="file-spreadsheet"></i> Download Excel (.xlsx)</button>
-        <button class="btn btn-ghost" id="btnPdf" disabled><i data-lucide="file-text"></i> Download PDF (A4 Landscape)</button>
-        <button class="btn btn-ghost" id="btnCopyTable" disabled><i data-lucide="clipboard-copy"></i> Copy Table to Clipboard</button>
+        <button class="btn btn-ghost" id="btnPreviewPdf" disabled style="margin-top: 6px;"><i data-lucide="eye"></i> Preview PDF</button>
+        <button class="btn btn-pink" id="btnPdf" disabled><i data-lucide="file-text"></i> Download PDF (A4)</button>
+        <button class="btn btn-ghost" id="btnPreviewXlsx" disabled><i data-lucide="table"></i> Preview Excel Sheet</button>
+        <button class="btn btn-ghost" id="btnXlsx" disabled><i data-lucide="file-spreadsheet"></i> Download Excel (.xlsx)</button>
+        <button class="btn btn-ghost" id="btnCopyTable" disabled><i data-lucide="clipboard-copy"></i> Copy to Clipboard</button>
       </div>
       <div class="mee" style="margin-top:1rem">
         <button class="me"><a href="https://kennedykalawa.github.io/portfolio-sample/">Made by Ktec</a></button>
@@ -222,7 +224,9 @@
           </button>
         </div>
 
-        <button class="btn btn-pink" id="tracking-export-pdf" style="margin-top: 8px;"><i data-lucide="file-text"></i> Download PDF Report</button>
+        <button class="btn btn-ghost" id="tracking-preview-pdf" style="margin-top: 6px;"><i data-lucide="eye"></i> Preview PDF Report</button>
+        <button class="btn btn-pink" id="tracking-export-pdf"><i data-lucide="file-text"></i> Download PDF Report</button>
+        <button class="btn btn-ghost" id="tracking-preview-excel"><i data-lucide="table"></i> Preview Excel Sheet</button>
         <button class="btn btn-ghost" id="tracking-export-excel"><i data-lucide="file-spreadsheet"></i> Download Excel (.xlsx)</button>
       </div>
     </div>
@@ -364,6 +368,38 @@
     <div class="modal-footer">
       <span style="font-size:0.75rem; color:var(--muted); margin-right:auto;">Click any code badge to copy</span>
       <button class="btn btn-ghost btn-sm" id="btnDismissAirportModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF PREVIEW MODAL -->
+<div class="modal-overlay" id="pdfModal">
+  <div class="modal-box modal-box-lg">
+    <div class="modal-header">
+      <div class="modal-title" id="pdfModalTitle"><i data-lucide="file-text"></i> PDF Preview</div>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <button class="btn btn-pink btn-sm" id="pdfModalDownload"><i data-lucide="download"></i> Download PDF</button>
+        <button class="btn-x" id="btnClosePdfModal"><i data-lucide="x"></i></button>
+      </div>
+    </div>
+    <div class="modal-body" style="padding:0; overflow:hidden;">
+      <iframe id="pdfModalFrame" style="width:100%; height:100%; border:none; background:#525659;"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- EXCEL PREVIEW MODAL -->
+<div class="modal-overlay" id="excelModal">
+  <div class="modal-box modal-box-lg">
+    <div class="modal-header">
+      <div class="modal-title" id="excelModalTitle"><i data-lucide="file-spreadsheet"></i> Excel Preview</div>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <button class="btn btn-pink btn-sm" id="excelModalDownload"><i data-lucide="download"></i> Download Excel (.xlsx)</button>
+        <button class="btn-x" id="btnCloseExcelModal"><i data-lucide="x"></i></button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="excel-preview-wrap" id="excelModalContent"></div>
     </div>
   </div>
 </div>

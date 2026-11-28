@@ -299,7 +299,7 @@ function parseRows(rows, filename) {
   document.getElementById('fiName').textContent=filename;
   document.getElementById('fiCount').textContent=`${flights.length} flights loaded`;
   document.getElementById('statsWrap').style.display='block';
-  ['btnSort','btnXlsx','btnPdf','btnAddRow','btnAddCol','btnSimpleSort','btnCopyTable'].forEach(id=>document.getElementById(id).disabled=false);
+  ['btnSort','btnXlsx','btnPdf','btnPreviewPdf','btnPreviewXlsx','btnAddRow','btnAddCol','btnSimpleSort','btnCopyTable'].forEach(id=>document.getElementById(id).disabled=false);
   document.getElementById('livePill').style.display='inline-block';
   document.getElementById('filterBar').style.display='flex';
   updateStats(); renderPreview();
@@ -310,7 +310,7 @@ function clearAll() {
   flights=[]; extraCols=[]; spacers=new Set(); sortCol=null; sortDir='asc'; filterText=''; filterColKey='';
   dz.style.display='block';
   ['fileInfo','statsWrap','filterBar'].forEach(id=>document.getElementById(id).style.display='none');
-  ['btnSort','btnXlsx','btnPdf','btnAddRow','btnAddCol','btnSimpleSort','btnCopyTable'].forEach(id=>document.getElementById(id).disabled=true);
+  ['btnSort','btnXlsx','btnPdf','btnPreviewPdf','btnPreviewXlsx','btnAddRow','btnAddCol','btnSimpleSort','btnCopyTable'].forEach(id=>document.getElementById(id).disabled=true);
   document.getElementById('livePill').style.display='none';
   document.getElementById('emptyState').style.display='flex';
   document.getElementById('rplPreview').innerHTML='';
@@ -433,7 +433,10 @@ document.getElementById('btnCopyTable').addEventListener('click',()=>{
 });
 
 // Advanced sort
-document.getElementById('simpleSortTransform').addEventListener('change',e=>{ const wrap=document.getElementById('sortKeywordWrap'); if(wrap) wrap.style.display=e.target.value==='keyword'?'block':'none'; });
+document.getElementById('simpleSortTransform').addEventListener('change',e=>{
+  const wrap = document.getElementById('sortKeywordWrap');
+  if (wrap) wrap.style.display = e.target.value === 'keyword' ? 'block' : 'none';
+});
 document.getElementById('btnSimpleSort').addEventListener('click',()=>{
   const key=document.getElementById('simpleSortCol').value;
   const transform=document.getElementById('simpleSortTransform').value;
@@ -452,14 +455,14 @@ document.getElementById('btnSimpleSort').addEventListener('click',()=>{
 // Populate sort column selector
 BASE_FIELDS.forEach(f=>{ const o=document.createElement('option'); o.value=f; o.textContent=BASE_LABELS[BASE_FIELDS.indexOf(f)]; document.getElementById('simpleSortCol').appendChild(o); });
 
-// ── RPL EXCEL EXPORT ─────────────────────────────────────────────────────────
-document.getElementById('btnXlsx').addEventListener('click',()=>{
+// ── RPL DATA BUILDERS ────────────────────────────────────────────────────────
+function buildRplExcel() {
   const ds=document.getElementById('rplDate').value;
   const nameVal=document.getElementById('prepName').value;
   const sigVal=document.getElementById('prepSig').value;
   const title='JAMBOJET REPETITIVE ACTIVATION LIST FOR '+fmtDate(ds);
   const filtered=getFiltered();
-  if(!filtered.length){showToast('No flights match current filter.');return;}
+  if(!filtered.length){showToast('No flights match current filter.');return null;}
   const isFiltered=!!(filterText||filterColKey||sortCol!==null);
   const COLS=BASE_LABELS.concat(extraCols.map(c=>c.label));
   const aoa=[[title,...Array(COLS.length-1).fill('')],Array(COLS.length).fill(''),COLS];
@@ -478,18 +481,17 @@ document.getElementById('btnXlsx').addEventListener('click',()=>{
   ws['!cols']=[{wch:14},{wch:10},{wch:8},{wch:6},{wch:6},{wch:6},{wch:8},{wch:6},{wch:6},{wch:8},{wch:22}];
   ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:COLS.length-1}},{s:{r:1,c:0},e:{r:1,c:COLS.length-1}}];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'RPL_Output');
-  XLSX.writeFile(wb,`JMA_RPL_${ds}.xlsx`); showToast(`✓ Excel downloaded (${filtered.length} flights)!`);
-});
+  return { aoa, wb, filename: `JMA_RPL_${ds}.xlsx`, count: filtered.length, type: 'rpl' };
+}
 
-// ── RPL PDF EXPORT ───────────────────────────────────────────────────────────
-document.getElementById('btnPdf').addEventListener('click',()=>{
+function buildRplPdf() {
   const {jsPDF}=window.jspdf;
   const ds=document.getElementById('rplDate').value;
   const nameVal=document.getElementById('prepName').value;
   const sigVal=document.getElementById('prepSig').value;
   const title='JAMBOJET REPETITIVE ACTIVATION LIST FOR '+fmtDate(ds);
   const filtered=getFiltered();
-  if(!filtered.length){showToast('No flights match current filter.');return;}
+  if(!filtered.length){showToast('No flights match current filter.');return null;}
   const isFiltered=!!(filterText||filterColKey||sortCol!==null);
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   const W=297,M=8;
@@ -518,7 +520,34 @@ document.getElementById('btnPdf').addEventListener('click',()=>{
   if(fy>doc.internal.pageSize.getHeight()-25){doc.addPage();fy=20;}
   doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(31,31,31);
   doc.text(`NAME  :  ${nameVal}`,M,fy);doc.text(`SIGNATURE  :  ${sigVal}`,M,fy+5);
-  doc.save(`JMA_RPL_${ds}.pdf`); showToast(`✓ PDF downloaded (${filtered.length} flights)!`);
+  return { doc, filename: `JMA_RPL_${ds}.pdf`, count: filtered.length, type: 'rpl' };
+}
+
+// ── RPL EXPORT ACTIONS ───────────────────────────────────────────────────────
+document.getElementById('btnXlsx').addEventListener('click',()=>{
+  const res=buildRplExcel();
+  if(!res)return;
+  XLSX.writeFile(res.wb,res.filename);
+  showToast(`✓ Excel downloaded (${res.count} flights)!`);
+});
+
+document.getElementById('btnPreviewXlsx').addEventListener('click',()=>{
+  const res=buildRplExcel();
+  if(!res)return;
+  showExcelPreview(res);
+});
+
+document.getElementById('btnPdf').addEventListener('click',()=>{
+  const res=buildRplPdf();
+  if(!res)return;
+  res.doc.save(res.filename);
+  showToast(`✓ PDF downloaded (${res.count} flights)!`);
+});
+
+document.getElementById('btnPreviewPdf').addEventListener('click',()=>{
+  const res=buildRplPdf();
+  if(!res)return;
+  showPdfPreview(res);
 });
 
 
@@ -751,7 +780,10 @@ document.getElementById('tracking-filterCol').addEventListener('change',e=>{ tra
 document.getElementById('tracking-btnClearFilter').addEventListener('click',()=>{ trackingFilter=''; trackingFilterCol=''; document.getElementById('tracking-filterText').value=''; document.getElementById('tracking-filterCol').value=''; renderTrackingPreview(); });
 
 // Advanced sort
-document.getElementById('tracking-sortTransform').addEventListener('change',e=>{ const wrap=document.getElementById('tracking-sortKeywordWrap'); if(wrap) wrap.style.display=e.target.value==='keyword'?'block':'none'; });
+document.getElementById('tracking-sortTransform').addEventListener('change',e=>{
+  const wrap = document.getElementById('tracking-sortKeywordWrap');
+  if (wrap) wrap.style.display = e.target.value === 'keyword' ? 'block' : 'none';
+});
 document.getElementById('tracking-btnSort').addEventListener('click',()=>{
   const key=document.getElementById('tracking-sortCol').value;
   const transform=document.getElementById('tracking-sortTransform').value;
@@ -782,11 +814,11 @@ function buildTrackingTitle() {
   return parts.join(' : ');
 }
 
-// ── TRACKING PDF EXPORT ───────────────────────────────────────────────────────
-document.getElementById('tracking-export-pdf').addEventListener('click',()=>{
+// ── TRACKING DATA BUILDERS ───────────────────────────────────────────────────
+function buildTrackingPdf() {
   const {jsPDF}=window.jspdf;
   const filtered=getFilteredTracking();
-  if (!filtered.length){showToast('No data to export');return;}
+  if (!filtered.length){showToast('No data to export');return null;}
   const targetMode=document.getElementById('tracking-page-target')?.value||'5-6';
   let exportRows=filtered;
   if(targetMode==='5-6'&&filtered.length>280){
@@ -836,13 +868,12 @@ document.getElementById('tracking-export-pdf').addEventListener('click',()=>{
     }
   });
   const ds=document.getElementById('tracking-report-date').value||new Date().toISOString().split('T')[0];
-  doc.save(`JMA_TRACKING_${ds}.pdf`); showToast(`✓ PDF downloaded (${exportRows.length} records)!`);
-});
+  return { doc, filename: `JMA_TRACKING_${ds}.pdf`, count: exportRows.length, type: 'tracking' };
+}
 
-// ── TRACKING EXCEL EXPORT ────────────────────────────────────────────────────
-document.getElementById('tracking-export-excel').addEventListener('click',()=>{
+function buildTrackingExcel() {
   const filtered=getFilteredTracking();
-  if (!filtered.length){showToast('No data to export');return;}
+  if (!filtered.length){showToast('No data to export');return null;}
   const fullTitle=buildTrackingTitle();
   const aoa=[
     [fullTitle,...Array(TRACKING_HEADERS.length-1).fill('')],
@@ -855,7 +886,97 @@ document.getElementById('tracking-export-excel').addEventListener('click',()=>{
   ws['!cols']=[{wch:14},{wch:14},{wch:12},{wch:12},{wch:24},{wch:10},{wch:8},{wch:10}];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Tracking_Report');
   const ds=document.getElementById('tracking-report-date').value||new Date().toISOString().split('T')[0];
-  XLSX.writeFile(wb,`JMA_TRACKING_${ds}.xlsx`); showToast('✓ Excel downloaded!');
+  return { aoa, wb, filename: `JMA_TRACKING_${ds}.xlsx`, count: filtered.length, type: 'tracking' };
+}
+
+// ── TRACKING EXPORT ACTIONS ──────────────────────────────────────────────────
+document.getElementById('tracking-export-pdf').addEventListener('click',()=>{
+  const res=buildTrackingPdf();
+  if(!res)return;
+  res.doc.save(res.filename);
+  showToast(`✓ PDF downloaded (${res.count} records)!`);
+});
+
+document.getElementById('tracking-preview-pdf').addEventListener('click',()=>{
+  const res=buildTrackingPdf();
+  if(!res)return;
+  showPdfPreview(res);
+});
+
+document.getElementById('tracking-export-excel').addEventListener('click',()=>{
+  const res=buildTrackingExcel();
+  if(!res)return;
+  XLSX.writeFile(res.wb,res.filename);
+  showToast('✓ Excel downloaded!');
+});
+
+document.getElementById('tracking-preview-excel').addEventListener('click',()=>{
+  const res=buildTrackingExcel();
+  if(!res)return;
+  showExcelPreview(res);
+});
+
+// ── PREVIEW MODAL RENDERING & DOWNLOAD HANDLERS ──────────────────────────────
+let activePdfExport = null;
+let activeExcelExport = null;
+
+function showPdfPreview(pdfData) {
+  if (!pdfData) return;
+  activePdfExport = pdfData;
+  const frame = document.getElementById('pdfModalFrame');
+  const title = document.getElementById('pdfModalTitle');
+  if (frame) {
+    const blobUrl = pdfData.doc.output('bloburl');
+    frame.src = blobUrl;
+  }
+  if (title) {
+    title.innerHTML = `<i data-lucide="file-text"></i> PDF Preview — ${pdfData.filename} (${pdfData.count} items)`;
+  }
+  document.getElementById('pdfModal')?.classList.add('show');
+  refreshIcons();
+}
+
+document.getElementById('pdfModalDownload')?.addEventListener('click', () => {
+  if (activePdfExport) {
+    activePdfExport.doc.save(activePdfExport.filename);
+    showToast(`✓ PDF downloaded (${activePdfExport.count} items)!`);
+  }
+});
+
+function showExcelPreview(excelData) {
+  if (!excelData) return;
+  activeExcelExport = excelData;
+  const content = document.getElementById('excelModalContent');
+  const title = document.getElementById('excelModalTitle');
+  if (title) {
+    title.innerHTML = `<i data-lucide="file-spreadsheet"></i> Excel Sheet Preview — ${excelData.filename} (${excelData.count} items)`;
+  }
+  if (content && excelData.aoa) {
+    let html = '<table class="excel-preview-table">';
+    excelData.aoa.forEach((row, rIdx) => {
+      html += '<tr>';
+      row.forEach(cell => {
+        const text = (cell !== undefined && cell !== null) ? String(cell) : '';
+        if (rIdx === 0 || rIdx === 2) {
+          html += `<th style="${rIdx===0?'text-align:center;font-size:13px;padding:8px;':''}">${text || '&nbsp;'}</th>`;
+        } else {
+          html += `<td>${text || '&nbsp;'}</td>`;
+        }
+      });
+      html += '</tr>';
+    });
+    html += '</table>';
+    content.innerHTML = html;
+  }
+  document.getElementById('excelModal')?.classList.add('show');
+  refreshIcons();
+}
+
+document.getElementById('excelModalDownload')?.addEventListener('click', () => {
+  if (activeExcelExport) {
+    XLSX.writeFile(activeExcelExport.wb, activeExcelExport.filename);
+    showToast(`✓ Excel downloaded (${activeExcelExport.count} items)!`);
+  }
 });
 
 refreshIcons();
