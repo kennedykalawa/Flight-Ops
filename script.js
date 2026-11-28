@@ -292,7 +292,7 @@ function parseRows(rows, filename) {
   document.getElementById('fiName').textContent=filename;
   document.getElementById('fiCount').textContent=`${flights.length} flights loaded`;
   document.getElementById('statsWrap').style.display='block';
-  ['btnSort','btnXlsx','btnPdf','btnPreviewPdf','btnPreviewXlsx','btnAddRow','btnAddCol','btnSimpleSort','btnCopyTable'].forEach(id=>document.getElementById(id).disabled=false);
+  ['btnSort','btnXlsx','btnPdf','btnPreviewPdf','btnPreviewXlsx','btnAddRow','btnAddCol','btnCopyTable'].forEach(id=>document.getElementById(id).disabled=false);
   document.getElementById('livePill').style.display='inline-block';
   document.getElementById('filterBar').style.display='flex';
   updateStats(); renderPreview();
@@ -303,7 +303,7 @@ function clearAll() {
   flights=[]; extraCols=[]; spacers=new Set(); sortCol=null; sortDir='asc'; filterText=''; filterColKey='';
   dz.style.display='block';
   ['fileInfo','statsWrap','filterBar'].forEach(id=>document.getElementById(id).style.display='none');
-  ['btnSort','btnXlsx','btnPdf','btnPreviewPdf','btnPreviewXlsx','btnAddRow','btnAddCol','btnSimpleSort','btnCopyTable'].forEach(id=>document.getElementById(id).disabled=true);
+  ['btnSort','btnXlsx','btnPdf','btnPreviewPdf','btnPreviewXlsx','btnAddRow','btnAddCol','btnCopyTable'].forEach(id=>document.getElementById(id).disabled=true);
   document.getElementById('livePill').style.display='none';
   document.getElementById('emptyState').style.display='flex';
   document.getElementById('rplPreview').innerHTML='';
@@ -425,27 +425,6 @@ document.getElementById('btnCopyTable').addEventListener('click',()=>{
   });
   navigator.clipboard?.writeText(tsv).catch(()=>{});showToast(`✓ Copied ${filtered.length} rows to clipboard`);
 });
-
-document.getElementById('simpleSortTransform').addEventListener('change',e=>{
-  const wrap = document.getElementById('sortKeywordWrap');
-  if (wrap) wrap.style.display = e.target.value === 'keyword' ? 'block' : 'none';
-});
-document.getElementById('btnSimpleSort').addEventListener('click',()=>{
-  const key=document.getElementById('simpleSortCol').value;
-  const transform=document.getElementById('simpleSortTransform').value;
-  const dir=document.getElementById('simpleSortDir').value;
-  const keyword=document.getElementById('sortKeyword').value.toLowerCase().trim();
-  if(!key)return;
-  flights.sort((a,b)=>{
-    let va=a[key]||'',vb=b[key]||'';
-    if(transform==='numeric'){va=parseFloat(va)||0;vb=parseFloat(vb)||0;return dir==='asc'?va-vb:vb-va;}
-    if(transform==='keyword'){const ka=String(va).toLowerCase().includes(keyword)?0:1,kb=String(vb).toLowerCase().includes(keyword)?0:1;if(ka!==kb)return dir==='asc'?ka-kb:kb-ka;}
-    if(transform==='letters'){va=String(va).replace(/[^a-zA-Z]/g,'').toLowerCase();vb=String(vb).replace(/[^a-zA-Z]/g,'').toLowerCase();}
-    return dir==='asc'?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
-  });
-  renderPreview(); showToast(`✓ Sorted by ${key} ${dir}`);
-});
-BASE_FIELDS.forEach(f=>{ const o=document.createElement('option'); o.value=f; o.textContent=BASE_LABELS[BASE_FIELDS.indexOf(f)]; document.getElementById('simpleSortCol').appendChild(o); });
 
 // RPL export builders
 function buildRplExcel() {
@@ -752,24 +731,6 @@ document.getElementById('tracking-add-row').addEventListener('click',()=>{
 document.getElementById('tracking-filterText').addEventListener('input',e=>{ trackingFilter=e.target.value; renderTrackingPreview(); });
 document.getElementById('tracking-filterCol').addEventListener('change',e=>{ trackingFilterCol=e.target.value; renderTrackingPreview(); });
 document.getElementById('tracking-btnClearFilter').addEventListener('click',()=>{ trackingFilter=''; trackingFilterCol=''; document.getElementById('tracking-filterText').value=''; document.getElementById('tracking-filterCol').value=''; renderTrackingPreview(); });
-
-document.getElementById('tracking-sortTransform').addEventListener('change',e=>{
-  const wrap = document.getElementById('tracking-sortKeywordWrap');
-  if (wrap) wrap.style.display = e.target.value === 'keyword' ? 'block' : 'none';
-});
-document.getElementById('tracking-btnSort').addEventListener('click',()=>{
-  const key=document.getElementById('tracking-sortCol').value;
-  const transform=document.getElementById('tracking-sortTransform').value;
-  const dir=document.getElementById('tracking-sortDir').value;
-  const keyword=document.getElementById('tracking-sortKeyword').value.toLowerCase().trim();
-  trackingRows.sort((a,b)=>{
-    let va=a[key.toLowerCase()]||'',vb=b[key.toLowerCase()]||'';
-    if(transform==='numeric'){va=parseFloat(va)||0;vb=parseFloat(vb)||0;return dir==='asc'?va-vb:vb-va;}
-    if(transform==='keyword'){const ka=String(va).toLowerCase().includes(keyword)?0:1,kb=String(vb).toLowerCase().includes(keyword)?0:1;if(ka!==kb)return dir==='asc'?ka-kb:kb-ka;}
-    return dir==='asc'?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
-  });
-  renderTrackingPreview(); showToast(`✓ Sorted by ${key} ${dir}`);
-});
 
 function buildTrackingTitle() {
   const title=document.getElementById('tracking-report-title').value||'FLIGHT TRACKING REPORT';
