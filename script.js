@@ -663,15 +663,22 @@ document.getElementById('tracking-export-pdf').addEventListener('click',()=>{
 
   const body=filtered.map(r=>TRACKING_FIELDS.map(k=>String(r[k]||'')));
   doc.autoTable({
-    head:[TRACKING_HEADERS],body,startY:y,margin:{left:M,right:M},
-    styles:{font:'helvetica',fontSize:6.5,cellPadding:1.4,textColor:[0,0,0],lineColor:[0,0,0],lineWidth:0.15},
-    headStyles:{fillColor:[255,255,255],textColor:[0,0,0],fontStyle:'bold',halign:'center',fontSize:6.5,lineWidth:0.3},
+    head:[TRACKING_HEADERS],body,startY:y,margin:{left:M,right:M,top:10,bottom:12},
+    styles:{font:'helvetica',fontSize:6.0,cellPadding:0.8,textColor:[0,0,0],lineColor:[0,0,0],lineWidth:0.15},
+    headStyles:{fillColor:[255,255,255],textColor:[0,0,0],fontStyle:'bold',halign:'center',fontSize:6.2,lineWidth:0.3},
     alternateRowStyles:{fillColor:[255,255,255]},
     columnStyles:{
       0:{cellWidth:22},1:{cellWidth:20},2:{cellWidth:18},3:{cellWidth:18},
       4:{cellWidth:36},5:{cellWidth:16},6:{cellWidth:14},7:{cellWidth:'auto'}
     },
-    didParseCell: function(data){ if(data.section==='head'){data.cell.styles.halign='center';}else{if(data.column.index<=3||data.column.index>=5)data.cell.styles.halign='center';} }
+    didParseCell: function(data){ if(data.section==='head'){data.cell.styles.halign='center';}else{if(data.column.index<=3||data.column.index>=5)data.cell.styles.halign='center';} },
+    didDrawPage: function(data){
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(6.5);
+      doc.setTextColor(100,100,100);
+      doc.text(`Page ${data.pageNumber}`,W-M,204,{align:'right'});
+      doc.text(`Flight Operations Tracking • Confidential`,M,204);
+    }
   });
   const ds=document.getElementById('tracking-report-date').value||new Date().toISOString().split('T')[0];
   doc.save(`JMA_TRACKING_${ds}.pdf`); showToast('✓ PDF downloaded!');
