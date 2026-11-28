@@ -95,6 +95,7 @@ header{background:#161616;border-bottom:1px solid #2A2A2A;padding:0 1.5rem;displ
 .empty h3{font-size:.95rem;font-weight:500;color:#F0F0F0;opacity:.4}
 .empty p{font-size:.78rem;max-width:280px;line-height:1.7}
 
+/* RPL Output Document */
 .rpl-doc{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.6);min-width:860px;font-family:Arial,Helvetica,sans-serif}
 .rpl-banner{background:#fff;display:flex;align-items:center;justify-content:center;padding:10px 0;border-bottom:2px solid #000}
 .rpl-banner img{height:52px;object-fit:contain}
@@ -121,6 +122,7 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
 .rpl-table tbody tr.dr{background:#fff}
 .rpl-footer{padding:10px 14px 14px;font-size:8.5px;font-weight:700;color:#000;line-height:1.9;background:#fff;border-top:1px solid #ccc}
 
+/* Context Menu & Icons */
 .ctx-menu{position:fixed;background:#1E1E1E;border:1px solid #2A2A2A;border-radius:8px;padding:.3rem 0;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:180px;font-size:.78rem;display:none}
 .ctx-menu.show{display:block}
 .ctx-item{padding:.45rem 1rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;color:#F0F0F0;transition:background .15s;white-space:nowrap}
@@ -169,6 +171,7 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
   color: #ff6b6b !important;
 }
 
+/* Toast Notifications & Scrollbar */
 .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1E1E1E;border:1px solid #2A2A2A;border-left:3px solid #E91E8C;color:#F0F0F0;padding:.65rem 1.1rem;border-radius:8px;font-size:.78rem;transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4);pointer-events:none}
 .toast.show{transform:translateY(0);opacity:1}
 
@@ -177,6 +180,7 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
 ::-webkit-scrollbar-thumb{background:#2A2A2A;border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:#E91E8C}
 
+/* Advanced Sort Card */
 .sort-card {
   background: #1E1E1E;
   border: 1px solid #2A2A2A;
@@ -211,6 +215,7 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
   font-size: 0.75rem;
 }
 
+/* Modals & Dialogs */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -276,6 +281,7 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
   gap: 0.6rem;
 }
 
+/* Airport Codes Directory */
 .airport-search-wrap {
   margin-bottom: 1rem;
   display: flex;
@@ -342,6 +348,7 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
   filter: brightness(1.2);
 }
 
+/* Excel Preview Table */
 .excel-preview-wrap {
   background: #fff;
   color: #000;
@@ -364,6 +371,7 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
   font-weight: bold;
 }
 
+/* Portfolio Signature */
 .me {
     background: #1E1E1E; color: #F0F0F0; border: 1px solid #2A2A2A;
     display: flex;
@@ -383,7 +391,7 @@ th:not(.sort-asc):not(.sort-desc) .sort-icon::after{content:"⇅"}
 .me:hover { border-color: #E91E8C; color: #E91E8C; transform: translateY(-1px); }
 .mee a { text-decoration: none; }
 
-/* PRINT STYLES */
+/* Print Styles */
 @media print {
   header, .sidebar, .preview-bar, .ctx-menu, .toast {
     display: none !important;
