@@ -44,7 +44,19 @@ function fmtDate(str) {
   const sfx = (n>=11&&n<=13)?'TH':({1:'ST',2:'ND',3:'RD'}[n%10]||'TH');
   return `${DAYS[d.getDay()]}, ${n}${sfx} ${MONS[d.getMonth()]} ${d.getFullYear()}`;
 }
-function normalizeReg(r) { return (r||'').toUpperCase().trim(); }
+function formatReg(r) {
+  if (!r) return '';
+  let s = String(r).trim().toUpperCase().replace(/\s+/g, '');
+  if (!s) return '';
+  if (s.startsWith('5Y-')) {
+    s = s.slice(3);
+  } else if (s.startsWith('5Y')) {
+    s = s.slice(2);
+  }
+  s = s.replace(/^[^A-Z0-9]+/, '');
+  return s ? `5Y-${s}` : '';
+}
+function normalizeReg(r) { return formatReg(r) || (r||'').toUpperCase().trim(); }
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
@@ -105,7 +117,8 @@ function parseRows(rows, filename) {
       if (cols.length<2||cols.every(c=>!c)||cols.some(c=>c.toUpperCase().includes('REPORT TOTAL'))) continue;
       let cs = cols[mapping.callSign]||'';
       if (mapping.airline!=null) { const al=cols[mapping.airline]||''; if(al&&!cs.toUpperCase().startsWith(al.toUpperCase())) cs=(al+' '+cs).trim(); }
-      const fobj = {callSign:cs,reg:cols[mapping.reg]||'',type:cols[mapping.type]||'',dep:cols[mapping.dep]||'',
+      const rawReg = cols[mapping.reg]||'';
+      const fobj = {callSign:cs,reg:formatReg(rawReg)||rawReg,type:cols[mapping.type]||'',dep:cols[mapping.dep]||'',
         dest:cols[mapping.dest]||'',altn:cols[mapping.altn]||'',eobt:cols[mapping.eobt]||'',qbd:cols[mapping.qbd]||'',
         rvsm:cols[mapping.rvsm]||'-',tcas:cols[mapping.tcas]||'',captain:cols[mapping.captain]||'',extras:[]};
       for (let k=0; k<cols.length; k++) {
@@ -145,9 +158,9 @@ function clearAll() {
 
 function updateStats() {
   document.getElementById('sFlights').textContent=flights.length;
-  document.getElementById('sAircraft').textContent=new Set(flights.map(f=>f.reg)).size;
-  document.getElementById('sCaptains').textContent=new Set(flights.map(f=>f.captain)).size;
-  document.getElementById('sRoutes').textContent=new Set(flights.map(f=>f.dep+f.dest)).size;
+  document.getElementById('sAircraft').textContent=new Set(flights.map(f=>normalizeReg(f.reg)).filter(Boolean)).size;
+  document.getElementById('sCaptains').textContent=new Set(flights.map(f=>f.captain).filter(Boolean)).size;
+  document.getElementById('sRoutes').textContent=new Set(flights.map(f=>f.dep+f.dest).filter(Boolean)).size;
 }
 function defaultSort() {
   flights.sort((a,b)=>{ const ra=normalizeReg(a.reg),rb=normalizeReg(b.reg); if(ra<rb)return -1; if(ra>rb)return 1; return 0; });
