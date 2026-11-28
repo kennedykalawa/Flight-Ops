@@ -657,6 +657,23 @@ document.getElementById('tracking-export-pdf').addEventListener('click',()=>{
   const {jsPDF}=window.jspdf;
   const filtered=getFilteredTracking();
   if (!filtered.length){showToast('No data to export');return;}
+  const targetMode=document.getElementById('tracking-page-target')?.value||'5-6';
+  let exportRows=filtered;
+  if(targetMode==='5-6'&&filtered.length>280){
+    const maxTarget=280;
+    const step=Math.ceil(filtered.length/maxTarget);
+    exportRows=[];
+    let lastCs=null;
+    for(let i=0;i<filtered.length;i++){
+      const r=filtered[i];
+      const cs=r.callsign||'';
+      const isBoundary=(i===0)||(i===filtered.length-1)||(cs!==lastCs);
+      if(isBoundary||(i%step===0)){
+        exportRows.push(r);
+      }
+      lastCs=cs;
+    }
+  }
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   const W=297,M=8;
   const fullTitle=buildTrackingTitle();
@@ -669,7 +686,7 @@ document.getElementById('tracking-export-pdf').addEventListener('click',()=>{
   doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(0,0,0);
   doc.text(fullTitle,W/2,y+5,{align:'center'});doc.line(M,y+7,W-M,y+7);y+=9;
 
-  const body=filtered.map(r=>TRACKING_FIELDS.map(k=>String(r[k]||'')));
+  const body=exportRows.map(r=>TRACKING_FIELDS.map(k=>String(r[k]||'')));
   doc.autoTable({
     head:[TRACKING_HEADERS],body,startY:y,margin:{left:M,right:M,top:10,bottom:12},
     styles:{font:'helvetica',fontSize:6.0,cellPadding:0.8,textColor:[0,0,0],lineColor:[0,0,0],lineWidth:0.15},
@@ -689,7 +706,7 @@ document.getElementById('tracking-export-pdf').addEventListener('click',()=>{
     }
   });
   const ds=document.getElementById('tracking-report-date').value||new Date().toISOString().split('T')[0];
-  doc.save(`JMA_TRACKING_${ds}.pdf`); showToast('✓ PDF downloaded!');
+  doc.save(`JMA_TRACKING_${ds}.pdf`); showToast(`✓ PDF downloaded (${exportRows.length} records)!`);
 });
 
 // ── TRACKING EXCEL EXPORT ────────────────────────────────────────────────────
