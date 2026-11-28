@@ -579,7 +579,6 @@ function renderTrackingPreview() {
       td.textContent=r[field]||'';
       td.setAttribute('data-i',r._i);
       td.setAttribute('data-field',field);
-      td.addEventListener('input',e=>{ trackingRows[r._i][field]=e.target.textContent.trim(); });
       tr.appendChild(td);
     });
     tbody.appendChild(tr);
@@ -589,17 +588,26 @@ function renderTrackingPreview() {
     th.classList.remove('sort-asc','sort-desc');
     if (trackingSortCol===ci) th.classList.add(trackingSortDir==='asc'?'sort-asc':'sort-desc');
     th.style.cursor='pointer';
-    th.onclick=()=>{
-      if(trackingSortCol===ci){trackingSortDir=trackingSortDir==='asc'?'desc':'asc';}else{trackingSortCol=ci;trackingSortDir='asc';}
-      renderTrackingPreview(); showToast(`✓ Sorted by ${TRACKING_HEADERS[ci]}`);
-    };
-    // Add sort icon if not present
     if (!th.querySelector('.sort-icon')) { const span=document.createElement('span'); span.className='sort-icon'; th.appendChild(span); }
   });
   document.getElementById('tracking-emptyState').style.display='none';
   document.getElementById('tracking-preview-container').style.display='block';
   document.getElementById('tracking-row-count').textContent=`${filtered.length} RECORDS`;
 }
+
+// Delegated events for tracking table
+document.querySelector('#tracking-table tbody')?.addEventListener('input',e=>{
+  const td=e.target; if(!td.hasAttribute('data-i'))return;
+  const idx=+td.getAttribute('data-i'),field=td.getAttribute('data-field');
+  if(trackingRows[idx]&&field) trackingRows[idx][field]=td.textContent.trim();
+});
+document.querySelector('#tracking-table thead')?.addEventListener('click',e=>{
+  const th=e.target.closest('th'); if(!th)return;
+  const ci=Array.from(th.parentNode.children).indexOf(th);
+  if(ci<0)return;
+  if(trackingSortCol===ci){trackingSortDir=trackingSortDir==='asc'?'desc':'asc';}else{trackingSortCol=ci;trackingSortDir='asc';}
+  renderTrackingPreview(); showToast(`✓ Sorted by ${TRACKING_HEADERS[ci]}`);
+});
 
 // Add row button
 document.getElementById('tracking-add-row').addEventListener('click',()=>{
