@@ -138,47 +138,6 @@
       <div class="sec-label">03 Export & Actions</div>
       <div class="btn-group">
         <button class="btn btn-ghost" id="tracking-add-row"><i data-lucide="plus"></i> Add Row</button>
-        
-        <div class="sort-card">
-          <div class="sort-card-title"><i data-lucide="arrow-down-up"></i> Advanced Sort</div>
-          <div class="sort-card-grid">
-            <div class="field">
-              <label>Column</label>
-              <select id="tracking-sortCol">
-                <option value="Timestamp">Timestamp</option>
-                <option value="Date">Date</option>
-                <option value="UTC">UTC</option>
-                <option value="Callsign">Callsign</option>
-                <option value="Position">Position</option>
-                <option value="Altitude">Altitude</option>
-                <option value="Speed">Speed</option>
-                <option value="Direction">Direction</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Order</label>
-              <select id="tracking-sortDir">
-                <option value="asc">Ascending</option>
-                <option value="desc">Descending</option>
-              </select>
-            </div>
-            <div class="field" style="grid-column: span 2;">
-              <label>Transform</label>
-              <select id="tracking-sortTransform">
-                <option value="none">Standard</option>
-                <option value="numeric">Numeric (123)</option>
-                <option value="keyword">Contains Keyword</option>
-              </select>
-            </div>
-            <div class="field" id="tracking-sortKeywordWrap" style="grid-column: span 2; display: none;">
-              <label>Keyword</label>
-              <input type="text" id="tracking-sortKeyword" placeholder="Filter keyword...">
-            </div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="tracking-btnSort" style="margin-top: 4px; width: 100%;">
-            <i data-lucide="arrow-down-up"></i> Apply Sort
-          </button>
-        </div>
 
         <button class="btn btn-ghost" id="tracking-preview-pdf" style="margin-top: 6px;"><i data-lucide="eye"></i> Preview PDF Report</button>
         <button class="btn btn-pink" id="tracking-export-pdf"><i data-lucide="file-text"></i> Download PDF Report</button>
