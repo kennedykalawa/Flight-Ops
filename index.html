@@ -78,39 +78,6 @@
         <button class="btn btn-ghost" id="btnSort" disabled><i data-lucide="refresh-cw"></i> Re-sort by Registration</button>
         <button class="btn btn-ghost" id="btnAddRow" disabled><i data-lucide="plus"></i> Add Row</button>
         <button class="btn btn-ghost" id="btnAddCol" disabled><i data-lucide="columns-3"></i> Add Column</button>
-        
-        <div class="sort-card">
-          <div class="sort-card-title"><i data-lucide="arrow-down-up"></i> Advanced Sort</div>
-          <div class="sort-card-grid">
-            <div class="field">
-              <label>Column</label>
-              <select id="simpleSortCol"></select>
-            </div>
-            <div class="field">
-              <label>Order</label>
-              <select id="simpleSortDir">
-                <option value="asc">Ascending (A–Z)</option>
-                <option value="desc">Descending (Z–A)</option>
-              </select>
-            </div>
-            <div class="field" style="grid-column: span 2;">
-              <label>Transform</label>
-              <select id="simpleSortTransform">
-                <option value="none">Standard Text</option>
-                <option value="numeric">Numeric (123)</option>
-                <option value="letters">Letters Only (ABC)</option>
-                <option value="keyword">Contains Keyword</option>
-              </select>
-            </div>
-            <div class="field" id="sortKeywordWrap" style="grid-column: span 2; display: none;">
-              <label>Keyword</label>
-              <input type="text" id="sortKeyword" placeholder="Filter keyword...">
-            </div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="btnSimpleSort" disabled style="margin-top: 4px; width: 100%;">
-            <i data-lucide="arrow-down-up"></i> Apply Sort
-          </button>
-        </div>
 
         <button class="btn btn-ghost" id="btnPreviewPdf" disabled style="margin-top: 6px;"><i data-lucide="eye"></i> Preview PDF</button>
         <button class="btn btn-pink" id="btnPdf" disabled><i data-lucide="file-text"></i> Download PDF (A4)</button>
