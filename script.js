@@ -670,6 +670,7 @@ function clearTracking() {
   document.getElementById('tracking-row-count').textContent='';
   document.getElementById('tracking-file-input').value='';
   document.getElementById('tracking-folder-input').value='';
+  updateTrackingPageHint();
 }
 
 function getFilteredTracking() {
@@ -724,6 +725,7 @@ function renderTrackingPreview() {
   document.getElementById('tracking-preview-container').style.display='block';
   document.getElementById('tracking-row-count').textContent=`${filtered.length} RECORDS`;
   refreshIcons();
+  updateTrackingPageHint();
 }
 
 // Delegated table events
@@ -748,6 +750,64 @@ document.getElementById('tracking-add-row').addEventListener('click',()=>{
 document.getElementById('tracking-filterText').addEventListener('input',e=>{ trackingFilter=e.target.value; renderTrackingPreview(); });
 document.getElementById('tracking-filterCol').addEventListener('change',e=>{ trackingFilterCol=e.target.value; renderTrackingPreview(); });
 document.getElementById('tracking-btnClearFilter').addEventListener('click',()=>{ trackingFilter=''; trackingFilterCol=''; document.getElementById('tracking-filterText').value=''; document.getElementById('tracking-filterCol').value=''; renderTrackingPreview(); });
+
+function getSelectedTrackingTargetPages() {
+  const sel=document.getElementById('tracking-page-target');
+  if(!sel) return 5;
+  const val=sel.value;
+  if(val==='all') return 'all';
+  if(val==='custom'){
+    const cust=parseInt(document.getElementById('tracking-custom-pages')?.value,10);
+    return (cust&&cust>0)?cust:5;
+  }
+  return parseInt(val,10)||5;
+}
+
+function updateTrackingPageHint() {
+  const hintEl=document.getElementById('tracking-page-hint');
+  if(!hintEl) return;
+  const target=getSelectedTrackingTargetPages();
+  const total=trackingRows.length;
+  const filtered=getFilteredTracking().length;
+
+  if(target==='all'){
+    const estPages=filtered?(filtered<=44?1:1+Math.ceil((filtered-44)/50)):0;
+    hintEl.textContent=total?`All ${filtered} records (~${estPages} pages)`:'All records (full data)';
+    return;
+  }
+
+  const p=target;
+  const budget=p===1?44:44+(p-1)*50;
+  if(!total){
+    hintEl.textContent=`Target: ${p} page${p>1?'s':''} (~${budget} records)`;
+    return;
+  }
+
+  if(filtered<=budget){
+    const estPages=filtered<=44?(filtered===0?0:1):1+Math.ceil((filtered-44)/50);
+    hintEl.textContent=`All ${filtered} records fit in ${estPages} of ${p} page${p>1?'s':''}`;
+  }else{
+    hintEl.textContent=`Sampling ~${budget} of ${filtered} records for ${p} page${p>1?'s':''}`;
+  }
+}
+
+const trackingPageTargetEl=document.getElementById('tracking-page-target');
+const trackingCustomPagesEl=document.getElementById('tracking-custom-pages');
+if(trackingPageTargetEl){
+  trackingPageTargetEl.addEventListener('change',()=>{
+    if(trackingPageTargetEl.value==='custom'){
+      trackingCustomPagesEl.style.display='block';
+      trackingCustomPagesEl.focus();
+    }else{
+      trackingCustomPagesEl.style.display='none';
+    }
+    updateTrackingPageHint();
+  });
+}
+if(trackingCustomPagesEl){
+  trackingCustomPagesEl.addEventListener('input',updateTrackingPageHint);
+  trackingCustomPagesEl.addEventListener('change',updateTrackingPageHint);
+}
 
 function buildTrackingTitle() {
   const title=document.getElementById('tracking-report-title').value||'FLIGHT TRACKING REPORT';
