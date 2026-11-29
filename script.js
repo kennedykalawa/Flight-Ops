@@ -501,7 +501,7 @@ function buildRplPdf() {
   if(fy>doc.internal.pageSize.getHeight()-25){doc.addPage();fy=20;}
   doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(31,31,31);
   doc.text(`NAME  :  ${nameVal}`,M,fy);doc.text(`SIGNATURE  :  ${sigVal}`,M,fy+5);
-  return { doc, filename: `JMA_RPL_${ds}.pdf`, count: filtered.length, type: 'rpl' };
+  return { doc, filename: `JMA_RPL_${ds}.pdf`, count: filtered.length, pages: doc.internal.getNumberOfPages(), type: 'rpl' };
 }
 
 document.getElementById('btnXlsx').addEventListener('click',()=>{
@@ -906,7 +906,7 @@ function buildTrackingPdf() {
     }
   });
   const ds=document.getElementById('tracking-report-date').value||new Date().toISOString().split('T')[0];
-  return { doc, filename: `JMA_TRACKING_${ds}.pdf`, count: exportRows.length, type: 'tracking' };
+  return { doc, filename: `JMA_TRACKING_${ds}.pdf`, count: exportRows.length, pages: doc.internal.getNumberOfPages(), type: 'tracking' };
 }
 
 function buildTrackingExcel() {
@@ -931,7 +931,7 @@ document.getElementById('tracking-export-pdf').addEventListener('click',()=>{
   const res=buildTrackingPdf();
   if(!res)return;
   res.doc.save(res.filename);
-  showToast(`✓ PDF downloaded (${res.count} records)!`);
+  showToast(`✓ PDF downloaded (${res.pages} page${res.pages>1?'s':''}, ${res.count} records)!`);
 });
 
 document.getElementById('tracking-preview-pdf').addEventListener('click',()=>{
@@ -967,7 +967,8 @@ function showPdfPreview(pdfData) {
     frame.src = blobUrl;
   }
   if (title) {
-    title.innerHTML = `<i data-lucide="file-text"></i> PDF Preview — ${pdfData.filename} (${pdfData.count} items)`;
+    const pagesInfo = pdfData.pages ? ` • ${pdfData.pages} page${pdfData.pages > 1 ? 's' : ''}` : '';
+    title.innerHTML = `<i data-lucide="file-text"></i> PDF Preview — ${pdfData.filename} (${pdfData.count} items${pagesInfo})`;
   }
   document.getElementById('pdfModal')?.classList.add('show');
   refreshIcons();
@@ -976,7 +977,8 @@ function showPdfPreview(pdfData) {
 document.getElementById('pdfModalDownload')?.addEventListener('click', () => {
   if (activePdfExport) {
     activePdfExport.doc.save(activePdfExport.filename);
-    showToast(`✓ PDF downloaded (${activePdfExport.count} items)!`);
+    const pagesInfo = activePdfExport.pages ? `${activePdfExport.pages} page${activePdfExport.pages > 1 ? 's' : ''}, ` : '';
+    showToast(`✓ PDF downloaded (${pagesInfo}${activePdfExport.count} items)!`);
   }
 });
 
