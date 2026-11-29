@@ -105,6 +105,10 @@ header{background:#161616;border-bottom:1px solid #2A2A2A;padding:0 1.5rem;displ
 .field input:focus, .field select:focus{border-color:#E91E8C}
 .field input::placeholder{color:#777}
 .fields-group{display:flex;flex-direction:column;gap:.7rem}
+.page-target-wrap{display:flex;gap:.4rem;align-items:center}
+.page-target-wrap select{flex:1}
+.page-target-wrap input[type="number"]{width:75px;flex-shrink:0;text-align:center;font-family:'DM Mono', monospace}
+.field-hint{font-family:'DM Mono', monospace;font-size:.62rem;color:#777;letter-spacing:.5px;line-height:1.4}
 
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .stat{background:#1E1E1E;border:1px solid #2A2A2A;border-radius:8px;padding:.55rem .7rem}
