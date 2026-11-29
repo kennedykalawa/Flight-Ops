@@ -429,10 +429,16 @@ document.getElementById('btnCopyTable').addEventListener('click',()=>{
   const filtered=getFiltered();
   if(!filtered.length){showToast('No flights match current filter.');return;}
   const COLS=BASE_LABELS.concat(extraCols.map(c=>c.label));
+  const isGroupedByTail=(sortCol===null||sortCol===1);
   let tsv=COLS.join('\t')+'\n';
+  let prev=null;
   filtered.forEach(f=>{
+    const crn=normalizeReg(f.reg);
+    if(isGroupedByTail&&prev!==null&&crn!==prev) tsv+='\n';
+    if(spacers.has(f._i)) tsv+='\n';
     const rowVals=BASE_FIELDS.map(k=>f[k]||'').concat(extraCols.map((_,i)=>f.extras&&f.extras[i]||''));
     tsv+=rowVals.join('\t')+'\n';
+    prev=crn;
   });
   navigator.clipboard?.writeText(tsv).catch(()=>{});showToast(`✓ Copied ${filtered.length} rows to clipboard`);
 });
