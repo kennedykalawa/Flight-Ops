@@ -824,28 +824,57 @@ function buildTrackingTitle() {
   return parts.join(' : ');
 }
 
+function sampleTrackingRowsForPages(filtered, targetPages) {
+  if (targetPages === 'all') return filtered;
+  const p = Math.max(1, parseInt(targetPages, 10) || 5);
+  const budget = p === 1 ? 44 : 44 + (p - 1) * 50;
+  if (filtered.length <= budget) return filtered;
+
+  const isBoundary = new Array(filtered.length).fill(false);
+  let lastCs = null;
+  for (let i = 0; i < filtered.length; i++) {
+    const cs = (filtered[i].callsign || '').trim().toUpperCase();
+    if (i === 0 || cs !== lastCs) {
+      isBoundary[i] = true;
+      if (i > 0) isBoundary[i - 1] = true;
+    }
+    lastCs = cs;
+  }
+  isBoundary[filtered.length - 1] = true;
+
+  const boundaryIndices = [];
+  const interiorIndices = [];
+  for (let i = 0; i < filtered.length; i++) {
+    if (isBoundary[i]) boundaryIndices.push(i);
+    else interiorIndices.push(i);
+  }
+
+  if (boundaryIndices.length >= budget) {
+    const step = (boundaryIndices.length - 1) / (budget - 1);
+    const chosen = new Set();
+    for (let s = 0; s < budget; s++) {
+      chosen.add(boundaryIndices[Math.round(s * step)]);
+    }
+    return Array.from(chosen).sort((a, b) => a - b).map(idx => filtered[idx]);
+  }
+
+  const remainingBudget = budget - boundaryIndices.length;
+  const step = (interiorIndices.length - 1) / (remainingBudget - 1);
+  const chosen = new Set(boundaryIndices);
+  for (let s = 0; s < remainingBudget; s++) {
+    chosen.add(interiorIndices[Math.round(s * step)]);
+  }
+
+  return Array.from(chosen).sort((a, b) => a - b).map(idx => filtered[idx]);
+}
+
 // Tracking export builders
 function buildTrackingPdf() {
   const {jsPDF}=window.jspdf;
   const filtered=getFilteredTracking();
   if (!filtered.length){showToast('No data to export');return null;}
-  const targetMode=document.getElementById('tracking-page-target')?.value||'5-6';
-  let exportRows=filtered;
-  if(targetMode==='5-6'&&filtered.length>280){
-    const maxTarget=280;
-    const step=Math.ceil(filtered.length/maxTarget);
-    exportRows=[];
-    let lastCs=null;
-    for(let i=0;i<filtered.length;i++){
-      const r=filtered[i];
-      const cs=r.callsign||'';
-      const isBoundary=(i===0)||(i===filtered.length-1)||(cs!==lastCs);
-      if(isBoundary||(i%step===0)){
-        exportRows.push(r);
-      }
-      lastCs=cs;
-    }
-  }
+  const targetPages=getSelectedTrackingTargetPages();
+  const exportRows=sampleTrackingRowsForPages(filtered, targetPages);
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   const W=297,M=8;
   const fullTitle=buildTrackingTitle();
