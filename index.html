@@ -125,11 +125,24 @@
         <div class="field"><label>Report Title</label><input type="text" id="tracking-report-title" value="FLIGHT TRACKING REPORT"></div>
         <div class="field"><label>Shift Name</label><input type="text" id="tracking-shift-name" value="-C SHIFT-"></div>
         <div class="field"><label>Report Date</label><input type="date" id="tracking-report-date"></div>
-        <div class="field"><label>PDF Page Target</label>
-          <select id="tracking-page-target">
-            <option value="5-6" selected>Target 5–6 Pages (Auto-fit)</option>
-            <option value="all">Full Data (All Records)</option>
-          </select>
+        <div class="field">
+          <label>PDF Page Target</label>
+          <div class="page-target-wrap">
+            <select id="tracking-page-target">
+              <option value="1">1 Page (Executive Summary)</option>
+              <option value="2">2 Pages</option>
+              <option value="3">3 Pages</option>
+              <option value="4">4 Pages</option>
+              <option value="5" selected>5 Pages (Standard)</option>
+              <option value="6">6 Pages</option>
+              <option value="8">8 Pages</option>
+              <option value="10">10 Pages</option>
+              <option value="custom">Custom Page Count...</option>
+              <option value="all">All Records (Full Data)</option>
+            </select>
+            <input type="number" id="tracking-custom-pages" min="1" max="100" value="5" placeholder="Pages" style="display:none;" title="Enter custom number of pages">
+          </div>
+          <span class="field-hint" id="tracking-page-hint">Target: 5 pages (~244 records)</span>
         </div>
       </div>
     </div>
