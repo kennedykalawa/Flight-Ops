@@ -1020,16 +1020,21 @@ function showExcelPreview(excelData) {
   if (content && excelData.aoa) {
     let html = '<table class="excel-preview-table">';
     excelData.aoa.forEach((row, rIdx) => {
-      html += '<tr>';
-      row.forEach(cell => {
-        const text = (cell !== undefined && cell !== null) ? String(cell) : '';
-        if (rIdx === 0 || rIdx === 2) {
-          html += `<th style="${rIdx===0?'text-align:center;font-size:13px;padding:8px;':''}">${text || '&nbsp;'}</th>`;
-        } else {
-          html += `<td>${text || '&nbsp;'}</td>`;
-        }
-      });
-      html += '</tr>';
+      const isEmptyRow = (rIdx > 2) && row.every(c => c === '' || c === undefined || c === null);
+      if (isEmptyRow) {
+        html += `<tr class="excel-sep-row"><td colspan="${row.length}" style="height:12px;background:#f9f9f9;border-left:none;border-right:none;">&nbsp;</td></tr>`;
+      } else {
+        html += '<tr>';
+        row.forEach(cell => {
+          const text = (cell !== undefined && cell !== null) ? String(cell) : '';
+          if (rIdx === 0 || rIdx === 2) {
+            html += `<th style="${rIdx===0?'text-align:center;font-size:13px;padding:8px;':''}">${text || '&nbsp;'}</th>`;
+          } else {
+            html += `<td>${text || '&nbsp;'}</td>`;
+          }
+        });
+        html += '</tr>';
+      }
     });
     html += '</table>';
     content.innerHTML = html;
