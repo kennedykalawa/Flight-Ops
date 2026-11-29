@@ -445,13 +445,13 @@ function buildRplExcel() {
   const title='JAMBOJET REPETITIVE ACTIVATION LIST FOR '+fmtDate(ds);
   const filtered=getFiltered();
   if(!filtered.length){showToast('No flights match current filter.');return null;}
-  const isFiltered=!!(filterText||filterColKey||sortCol!==null);
+  const isGroupedByTail=(sortCol===null||sortCol===1);
   const COLS=BASE_LABELS.concat(extraCols.map(c=>c.label));
   const aoa=[[title,...Array(COLS.length-1).fill('')],Array(COLS.length).fill(''),COLS];
   let prev=null;
   for(let i=0;i<filtered.length;i++){
     const f=filtered[i], oi=f._i, crn=normalizeReg(f.reg);
-    if(!isFiltered&&prev!==null&&crn!==prev) aoa.push(Array(COLS.length).fill(''));
+    if(isGroupedByTail&&prev!==null&&crn!==prev) aoa.push(Array(COLS.length).fill(''));
     if(spacers.has(oi)) aoa.push(Array(COLS.length).fill(''));
     aoa.push(BASE_FIELDS.map(k=>f[k]||'').concat(extraCols.map((_,idx)=>f.extras&&f.extras[idx]||'')));
     prev=crn;
