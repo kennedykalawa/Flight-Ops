@@ -1,331 +1,525 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Felix RPL Generator</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ktec RPL Generator</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
 
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-<header>
-  <div class="logo">
-    <span class="logo-sub" id="logoText">RPL GENERATOR</span>
-  </div>
-  <nav class="module-nav">
-    <button class="nav-btn active" data-module="rpl">RPL Generator</button>
-    <button class="nav-btn" data-module="tracking">Tracking Report</button>
-    <button class="nav-btn" id="btnAirportCodes"><i data-lucide="book-open"></i> Airport Codes</button>
-  </nav>
-  <div class="header-right">FLIGHT OPS // UNIFIED TOOLS</div>
-</header>
-
-<div class="app">
-  <aside class="sidebar" id="rpl-sidebar">
-    <div>
-      <div class="sec-label">01 Upload File</div>
-      <div class="drop-zone" id="dropZone">
-        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
-        <span class="drop-icon"><i data-lucide="folder-up"></i></span>
-        <p><strong>Drop file here</strong><br>or click to browse</p>
-        <div class="badges">
-          <span class="badge">XLSX</span>
-          <span class="badge">XLS</span>
-          <span class="badge">CSV</span>
-        </div>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <span class="logo-sub" id="logoText">RPL GENERATOR</span>
       </div>
-      <div class="file-info" id="fileInfo" style="display:none">
-        <span class="fi-icon"><i data-lucide="clipboard-list"></i></span>
-        <div style="flex:1;min-width:0">
-          <div class="fi-name" id="fiName"></div>
-          <div class="fi-count" id="fiCount"></div>
-        </div>
-        <button class="btn-x" id="btnClear" title="Remove"><i data-lucide="x"></i></button>
-      </div>
-    </div>
+      <nav class="module-nav">
+        <button class="nav-btn active" data-module="rpl">RPL Generator</button>
+        <button class="nav-btn" data-module="tracking">Tracking Report</button>
+        <button class="nav-btn" id="btnAirportCodes">
+          <i data-lucide="book-open"></i> Airport Codes
+        </button>
+      </nav>
+      <div class="header-right">FLIGHT OPS // UNIFIED TOOLS</div>
+    </header>
 
-    <div>
-      <div class="sec-label">02 Document Info</div>
-      <div class="fields-group">
-        <div class="field"><label>Effective Date</label><input type="date" id="rplDate"></div>
-        <div class="field"><label>Prepared By</label><input type="text" id="prepName" placeholder="e.g. FELIX MUTETHIA"></div>
-        <div class="field"><label>Signature / ID</label><input type="text" id="prepSig" placeholder="e.g. K-556-FD"></div>
-      </div>
-    </div>
-
-    <div id="statsWrap" style="display:none">
-      <div class="sec-label">03 Summary</div>
-      <div class="stats-grid">
-        <div class="stat"><div class="v" id="sFlights">0</div><div class="l">FLIGHTS</div></div>
-        <div class="stat"><div class="v" id="sAircraft">0</div><div class="l">AIRCRAFT</div></div>
-        <div class="stat"><div class="v" id="sCaptains">0</div><div class="l">CAPTAINS</div></div>
-        <div class="stat"><div class="v" id="sRoutes">0</div><div class="l">ROUTES</div></div>
-      </div>
-    </div>
-
-    <div>
-      <div class="sec-label">04 Export & Actions</div>
-      <div class="btn-group">
-        <button class="btn btn-ghost" id="btnSort" disabled><i data-lucide="refresh-cw"></i> Re-sort by Registration</button>
-        <button class="btn btn-ghost" id="btnAddRow" disabled><i data-lucide="plus"></i> Add Row</button>
-        <button class="btn btn-ghost" id="btnAddCol" disabled><i data-lucide="columns-3"></i> Add Column</button>
-
-        <button class="btn btn-ghost" id="btnPreviewPdf" disabled style="margin-top: 6px;"><i data-lucide="eye"></i> Preview PDF</button>
-        <button class="btn btn-pink" id="btnPdf" disabled><i data-lucide="file-text"></i> Download PDF (A4)</button>
-        <button class="btn btn-ghost" id="btnPreviewXlsx" disabled><i data-lucide="table"></i> Preview Excel Sheet</button>
-        <button class="btn btn-ghost" id="btnXlsx" disabled><i data-lucide="file-spreadsheet"></i> Download Excel (.xlsx)</button>
-        <button class="btn btn-ghost" id="btnCopyTable" disabled><i data-lucide="clipboard-copy"></i> Copy to Clipboard</button>
-      </div>
-      <div class="mee" style="margin-top:1rem">
-        <button class="me"><a href="https://kennedykalawa.github.io/portfolio-sample/">Made by Ktec</a></button>
-      </div>
-    </div>
-  </aside>
-
-  <aside class="sidebar" id="tracking-sidebar" style="display: none;">
-    <div>
-      <div class="sec-label">01 Upload Tracking Data</div>
-      <div class="drop-zone" id="tracking-drop-zone">
-        <input type="file" id="tracking-file-input" multiple accept=".csv,.xlsx,.xls">
-        <span class="drop-icon"><i data-lucide="folder-up"></i></span>
-        <p><strong>Drop files or folder</strong><br>or click to browse</p>
-        <div class="badges">
-          <span class="badge">CSV</span>
-          <span class="badge">XLSX</span>
-        </div>
-      </div>
-      <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem;">
-        <label class="btn btn-ghost btn-sm" style="flex: 1; cursor: pointer; text-align: center;">
-          <input type="file" id="tracking-folder-input" webkitdirectory directory multiple style="display: none;">
-          <i data-lucide="folder"></i> Select Folder
-        </label>
-      </div>
-      <div class="file-info" id="tracking-file-info" style="display:none">
-        <span class="fi-icon"><i data-lucide="activity"></i></span>
-        <div style="flex:1;min-width:0">
-          <div class="fi-name" id="tracking-fiName">Processing files...</div>
-          <div class="fi-count" id="tracking-fiCount"></div>
-        </div>
-        <button class="btn-x" id="tracking-btnClear" title="Clear"><i data-lucide="x"></i></button>
-      </div>
-    </div>
-
-    <div>
-      <div class="sec-label">02 Report Options</div>
-      <div class="fields-group">
-        <div class="field"><label>Report Title</label><input type="text" id="tracking-report-title" value="FLIGHT TRACKING REPORT"></div>
-        <div class="field"><label>Shift Name</label><input type="text" id="tracking-shift-name" value="-C SHIFT-"></div>
-        <div class="field"><label>Report Date</label><input type="date" id="tracking-report-date"></div>
-        <div class="field">
-          <label>PDF Page Target</label>
-          <div class="page-target-wrap">
-            <select id="tracking-page-target">
-              <option value="1">1 Page (Executive Summary)</option>
-              <option value="2">2 Pages</option>
-              <option value="3">3 Pages</option>
-              <option value="4">4 Pages</option>
-              <option value="5" selected>5 Pages (Standard)</option>
-              <option value="6">6 Pages</option>
-              <option value="8">8 Pages</option>
-              <option value="10">10 Pages</option>
-              <option value="custom">Custom Page Count...</option>
-              <option value="all">All Records (Full Data)</option>
-            </select>
-            <input type="number" id="tracking-custom-pages" min="1" max="100" value="5" placeholder="Pages" style="display:none;" title="Enter custom number of pages">
+    <div class="app">
+      <aside class="sidebar" id="rpl-sidebar">
+        <div>
+          <div class="sec-label">01 Upload File</div>
+          <div class="drop-zone" id="dropZone">
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
+            <span class="drop-icon"><i data-lucide="folder-up"></i></span>
+            <p><strong>Drop file here</strong><br />or click to browse</p>
+            <div class="badges">
+              <span class="badge">XLSX</span>
+              <span class="badge">XLS</span>
+              <span class="badge">CSV</span>
+            </div>
           </div>
-          <span class="field-hint" id="tracking-page-hint">Target: 5 pages (~244 records)</span>
+          <div class="file-info" id="fileInfo" style="display: none">
+            <span class="fi-icon"><i data-lucide="clipboard-list"></i></span>
+            <div style="flex: 1; min-width: 0">
+              <div class="fi-name" id="fiName"></div>
+              <div class="fi-count" id="fiCount"></div>
+            </div>
+            <button class="btn-x" id="btnClear" title="Remove">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-label">02 Document Info</div>
+          <div class="fields-group">
+            <div class="field">
+              <label>Effective Date</label><input type="date" id="rplDate" />
+            </div>
+            <div class="field">
+              <label>Prepared By</label
+              ><input
+                type="text"
+                id="prepName"
+                placeholder="e.g. FELIX MUTETHIA"
+              />
+            </div>
+            <div class="field">
+              <label>Signature / ID</label
+              ><input type="text" id="prepSig" placeholder="e.g. K-556-FD" />
+            </div>
+          </div>
+        </div>
+
+        <div id="statsWrap" style="display: none">
+          <div class="sec-label">03 Summary</div>
+          <div class="stats-grid">
+            <div class="stat">
+              <div class="v" id="sFlights">0</div>
+              <div class="l">FLIGHTS</div>
+            </div>
+            <div class="stat">
+              <div class="v" id="sAircraft">0</div>
+              <div class="l">AIRCRAFT</div>
+            </div>
+            <div class="stat">
+              <div class="v" id="sCaptains">0</div>
+              <div class="l">CAPTAINS</div>
+            </div>
+            <div class="stat">
+              <div class="v" id="sRoutes">0</div>
+              <div class="l">ROUTES</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-label">04 Export & Actions</div>
+          <div class="btn-group">
+            <button class="btn btn-ghost" id="btnSort" disabled>
+              <i data-lucide="refresh-cw"></i> Re-sort by Registration
+            </button>
+            <button class="btn btn-ghost" id="btnAddRow" disabled>
+              <i data-lucide="plus"></i> Add Row
+            </button>
+            <button class="btn btn-ghost" id="btnAddCol" disabled>
+              <i data-lucide="columns-3"></i> Add Column
+            </button>
+
+            <button
+              class="btn btn-ghost"
+              id="btnPreviewPdf"
+              disabled
+              style="margin-top: 6px"
+            >
+              <i data-lucide="eye"></i> Preview PDF
+            </button>
+            <button class="btn btn-pink" id="btnPdf" disabled>
+              <i data-lucide="file-text"></i> Download PDF (A4)
+            </button>
+            <button class="btn btn-ghost" id="btnPreviewXlsx" disabled>
+              <i data-lucide="table"></i> Preview Excel Sheet
+            </button>
+            <button class="btn btn-ghost" id="btnXlsx" disabled>
+              <i data-lucide="file-spreadsheet"></i> Download Excel (.xlsx)
+            </button>
+            <button class="btn btn-ghost" id="btnCopyTable" disabled>
+              <i data-lucide="clipboard-copy"></i> Copy to Clipboard
+            </button>
+          </div>
+          <div class="mee" style="margin-top: 1rem">
+            <button class="me">
+              <a href="https://kennedykalawa.github.io/portfolio-sample/"
+                >Made by Ktec</a
+              >
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <aside class="sidebar" id="tracking-sidebar" style="display: none">
+        <div>
+          <div class="sec-label">01 Upload Tracking Data</div>
+          <div class="drop-zone" id="tracking-drop-zone">
+            <input
+              type="file"
+              id="tracking-file-input"
+              multiple
+              accept=".csv,.xlsx,.xls"
+            />
+            <span class="drop-icon"><i data-lucide="folder-up"></i></span>
+            <p><strong>Drop files or folder</strong><br />or click to browse</p>
+            <div class="badges">
+              <span class="badge">CSV</span>
+              <span class="badge">XLSX</span>
+            </div>
+          </div>
+          <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem">
+            <label
+              class="btn btn-ghost btn-sm"
+              style="flex: 1; cursor: pointer; text-align: center"
+            >
+              <input
+                type="file"
+                id="tracking-folder-input"
+                webkitdirectory
+                directory
+                multiple
+                style="display: none"
+              />
+              <i data-lucide="folder"></i> Select Folder
+            </label>
+          </div>
+          <div class="file-info" id="tracking-file-info" style="display: none">
+            <span class="fi-icon"><i data-lucide="activity"></i></span>
+            <div style="flex: 1; min-width: 0">
+              <div class="fi-name" id="tracking-fiName">
+                Processing files...
+              </div>
+              <div class="fi-count" id="tracking-fiCount"></div>
+            </div>
+            <button class="btn-x" id="tracking-btnClear" title="Clear">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-label">02 Report Options</div>
+          <div class="fields-group">
+            <div class="field">
+              <label>Report Title</label
+              ><input
+                type="text"
+                id="tracking-report-title"
+                value="FLIGHT TRACKING REPORT"
+              />
+            </div>
+            <div class="field">
+              <label>Shift Name</label
+              ><input type="text" id="tracking-shift-name" value="-C SHIFT-" />
+            </div>
+            <div class="field">
+              <label>Report Date</label
+              ><input type="date" id="tracking-report-date" />
+            </div>
+            <div class="field">
+              <label>PDF Page Target</label>
+              <div class="page-target-wrap">
+                <select id="tracking-page-target">
+                  <option value="1">1 Page (Executive Summary)</option>
+                  <option value="2">2 Pages</option>
+                  <option value="3">3 Pages</option>
+                  <option value="4">4 Pages</option>
+                  <option value="5" selected>5 Pages (Standard)</option>
+                  <option value="6">6 Pages</option>
+                  <option value="8">8 Pages</option>
+                  <option value="10">10 Pages</option>
+                  <option value="custom">Custom Page Count...</option>
+                  <option value="all">All Records (Full Data)</option>
+                </select>
+                <input
+                  type="number"
+                  id="tracking-custom-pages"
+                  min="1"
+                  max="100"
+                  value="5"
+                  placeholder="Pages"
+                  style="display: none"
+                  title="Enter custom number of pages"
+                />
+              </div>
+              <span class="field-hint" id="tracking-page-hint"
+                >Target: 5 pages (~244 records)</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div id="tracking-actions" style="display: none">
+          <div class="sec-label">03 Export & Actions</div>
+          <div class="btn-group">
+            <button class="btn btn-ghost" id="tracking-add-row">
+              <i data-lucide="plus"></i> Add Row
+            </button>
+
+            <button
+              class="btn btn-ghost"
+              id="tracking-preview-pdf"
+              style="margin-top: 6px"
+            >
+              <i data-lucide="eye"></i> Preview PDF Report
+            </button>
+            <button class="btn btn-pink" id="tracking-export-pdf">
+              <i data-lucide="file-text"></i> Download PDF Report
+            </button>
+            <button class="btn btn-ghost" id="tracking-preview-excel">
+              <i data-lucide="table"></i> Preview Excel Sheet
+            </button>
+            <button class="btn btn-ghost" id="tracking-export-excel">
+              <i data-lucide="file-spreadsheet"></i> Download Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="preview-area" id="rpl-main">
+        <div class="preview-bar">
+          <div class="pb-left">
+            <span class="pb-label">Live Preview</span>
+            <span class="live-pill" id="livePill">● LIVE</span>
+          </div>
+          <div class="filter-bar" id="filterBar" style="display: none">
+            <label>FILTER:</label>
+            <input
+              type="text"
+              id="filterText"
+              placeholder="Search..."
+              style="width: 120px"
+            />
+            <select id="filterCol">
+              <option value="">All Columns</option>
+              <option value="callSign">Call Sign</option>
+              <option value="reg">Reg</option>
+              <option value="type">Type</option>
+              <option value="dep">DEP</option>
+              <option value="dest">DEST</option>
+              <option value="altn">ALTN</option>
+              <option value="eobt">EOBT</option>
+              <option value="captain">Captain</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="btnClearFilter">
+              <i data-lucide="x"></i>
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btnAddSpacer">
+              <i data-lucide="separator-horizontal"></i> + Spacer
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btnClearSpacers">
+              <i data-lucide="trash-2"></i> Clear Spacers
+            </button>
+          </div>
+          <span class="pb-label" id="pbDate"></span>
+        </div>
+        <div class="preview-scroll">
+          <div class="empty" id="emptyState">
+            <div class="empty-icon"><i data-lucide="plane"></i></div>
+            <h3>No data loaded</h3>
+            <p>
+              Upload your RPP spreadsheet or CSV to generate and preview the
+              Repetitive Plan List in real time.
+            </p>
+          </div>
+          <div id="rplPreview"></div>
+        </div>
+      </main>
+
+      <main class="preview-area" id="tracking-main" style="display: none">
+        <div class="preview-bar">
+          <div class="pb-left">
+            <span class="pb-label" id="tracking-preview-title"
+              >Tracking Data Preview</span
+            >
+          </div>
+          <div class="filter-bar" id="tracking-filterBar" style="display: none">
+            <label>FILTER:</label>
+            <input
+              type="text"
+              id="tracking-filterText"
+              placeholder="Search..."
+              style="width: 120px"
+            />
+            <select id="tracking-filterCol">
+              <option value="">All Columns</option>
+              <option value="Timestamp">Timestamp</option>
+              <option value="Date">Date</option>
+              <option value="UTC">UTC</option>
+              <option value="Callsign">Callsign</option>
+              <option value="Position">Position</option>
+              <option value="Altitude">Altitude</option>
+              <option value="Speed">Speed</option>
+              <option value="Direction">Direction</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="tracking-btnClearFilter">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <span class="pb-label" id="tracking-row-count"></span>
+        </div>
+        <div class="preview-scroll">
+          <div class="empty" id="tracking-emptyState">
+            <div class="empty-icon"><i data-lucide="radar"></i></div>
+            <h3>No tracking data</h3>
+            <p>
+              Upload CSV or Excel tracking files to generate a consolidated
+              report.
+            </p>
+          </div>
+          <div id="tracking-preview-container" style="display: none">
+            <div class="rpl-doc">
+              <table class="rpl-table" id="tracking-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Date</th>
+                    <th>UTC</th>
+                    <th>Callsign</th>
+                    <th>Position</th>
+                    <th>Altitude</th>
+                    <th>Speed</th>
+                    <th>Direction</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="ctx-menu" id="ctxMenu">
+      <div class="ctx-item" id="ctxCopy">
+        <i data-lucide="copy"></i> Copy Cell
+      </div>
+      <div class="ctx-item" id="ctxCopyRow">
+        <i data-lucide="rows-3"></i> Copy Row
+      </div>
+      <div class="ctx-item" id="ctxCopyCol">
+        <i data-lucide="columns-3"></i> Copy Column
+      </div>
+      <div class="ctx-sep"></div>
+      <div class="ctx-item" id="ctxPaste">
+        <i data-lucide="clipboard-paste"></i> Paste (from Clipboard)
+      </div>
+      <div class="ctx-item" id="ctxPasteRow">
+        <i data-lucide="arrow-down-to-line"></i> Paste Row Below
+      </div>
+      <div class="ctx-item" id="ctxFillCol">
+        <i data-lucide="paint-bucket"></i> Fill Column (with this value)
+      </div>
+      <div class="ctx-sep"></div>
+      <div class="ctx-item" id="ctxClearCell">
+        <i data-lucide="eraser"></i> Clear Cell
+      </div>
+      <div class="ctx-item" id="ctxDelRow">
+        <i data-lucide="trash-2"></i> Delete Row
+      </div>
+      <div class="ctx-item ctx-danger" id="ctxDelCol">
+        <i data-lucide="trash-2"></i> Delete Column
+      </div>
+      <div class="ctx-sep"></div>
+      <div class="ctx-item" id="ctxInsAbove">
+        <i data-lucide="arrow-up-to-line"></i> Insert Row Above
+      </div>
+      <div class="ctx-item" id="ctxInsBelow">
+        <i data-lucide="arrow-down-to-line"></i> Insert Row Below
+      </div>
+      <div class="ctx-item" id="ctxInsSpacer">
+        <i data-lucide="separator-horizontal"></i> Insert Spacer Here
+      </div>
+      <div class="ctx-item" id="ctxRemSpacer">
+        <i data-lucide="minus"></i> Remove Spacer Above
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="airportModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i data-lucide="book-open"></i> Airport Codes Directory (IATA &harr;
+            ICAO)
+          </div>
+          <button class="btn-x" id="btnCloseAirportModal">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="airport-search-wrap">
+            <input
+              type="text"
+              id="airportSearchInput"
+              placeholder="Search by city, airport, IATA (3-code), or ICAO (4-code)..."
+            />
+          </div>
+          <table class="airport-table">
+            <thead>
+              <tr>
+                <th>Country</th>
+                <th>City / Airport</th>
+                <th>ICAO (4-Code)</th>
+                <th>IATA (3-Code)</th>
+              </tr>
+            </thead>
+            <tbody id="airportTableBody"></tbody>
+          </table>
+        </div>
+        <div class="modal-footer">
+          <span style="font-size: 0.75rem; color: #777; margin-right: auto"
+            >Click any code badge to copy</span
+          >
+          <button class="btn btn-ghost btn-sm" id="btnDismissAirportModal">
+            Close
+          </button>
         </div>
       </div>
     </div>
 
-    <div id="tracking-actions" style="display:none">
-      <div class="sec-label">03 Export & Actions</div>
-      <div class="btn-group">
-        <button class="btn btn-ghost" id="tracking-add-row"><i data-lucide="plus"></i> Add Row</button>
-
-        <button class="btn btn-ghost" id="tracking-preview-pdf" style="margin-top: 6px;"><i data-lucide="eye"></i> Preview PDF Report</button>
-        <button class="btn btn-pink" id="tracking-export-pdf"><i data-lucide="file-text"></i> Download PDF Report</button>
-        <button class="btn btn-ghost" id="tracking-preview-excel"><i data-lucide="table"></i> Preview Excel Sheet</button>
-        <button class="btn btn-ghost" id="tracking-export-excel"><i data-lucide="file-spreadsheet"></i> Download Excel (.xlsx)</button>
-      </div>
-    </div>
-  </aside>
-
-  <main class="preview-area" id="rpl-main">
-    <div class="preview-bar">
-      <div class="pb-left">
-        <span class="pb-label">Live Preview</span>
-        <span class="live-pill" id="livePill">● LIVE</span>
-      </div>
-      <div class="filter-bar" id="filterBar" style="display:none">
-        <label>FILTER:</label>
-        <input type="text" id="filterText" placeholder="Search..." style="width:120px">
-        <select id="filterCol">
-          <option value="">All Columns</option>
-          <option value="callSign">Call Sign</option>
-          <option value="reg">Reg</option>
-          <option value="type">Type</option>
-          <option value="dep">DEP</option>
-          <option value="dest">DEST</option>
-          <option value="altn">ALTN</option>
-          <option value="eobt">EOBT</option>
-          <option value="captain">Captain</option>
-        </select>
-        <button class="btn btn-ghost btn-sm" id="btnClearFilter"><i data-lucide="x"></i></button>
-        <button class="btn btn-ghost btn-sm" id="btnAddSpacer"><i data-lucide="separator-horizontal"></i> + Spacer</button>
-        <button class="btn btn-ghost btn-sm" id="btnClearSpacers"><i data-lucide="trash-2"></i> Clear Spacers</button>
-      </div>
-      <span class="pb-label" id="pbDate"></span>
-    </div>
-    <div class="preview-scroll">
-      <div class="empty" id="emptyState">
-        <div class="empty-icon"><i data-lucide="plane"></i></div>
-        <h3>No data loaded</h3>
-        <p>Upload your RPP spreadsheet or CSV to generate and preview the Repetitive Plan List in real time.</p>
-      </div>
-      <div id="rplPreview"></div>
-    </div>
-  </main>
-
-  <main class="preview-area" id="tracking-main" style="display: none;">
-    <div class="preview-bar">
-      <div class="pb-left">
-        <span class="pb-label" id="tracking-preview-title">Tracking Data Preview</span>
-      </div>
-      <div class="filter-bar" id="tracking-filterBar" style="display:none">
-        <label>FILTER:</label>
-        <input type="text" id="tracking-filterText" placeholder="Search..." style="width:120px">
-        <select id="tracking-filterCol">
-          <option value="">All Columns</option>
-          <option value="Timestamp">Timestamp</option>
-          <option value="Date">Date</option>
-          <option value="UTC">UTC</option>
-          <option value="Callsign">Callsign</option>
-          <option value="Position">Position</option>
-          <option value="Altitude">Altitude</option>
-          <option value="Speed">Speed</option>
-          <option value="Direction">Direction</option>
-        </select>
-        <button class="btn btn-ghost btn-sm" id="tracking-btnClearFilter"><i data-lucide="x"></i></button>
-      </div>
-      <span class="pb-label" id="tracking-row-count"></span>
-    </div>
-    <div class="preview-scroll">
-      <div class="empty" id="tracking-emptyState">
-        <div class="empty-icon"><i data-lucide="radar"></i></div>
-        <h3>No tracking data</h3>
-        <p>Upload CSV or Excel tracking files to generate a consolidated report.</p>
-      </div>
-      <div id="tracking-preview-container" style="display: none;">
-        <div class="rpl-doc">
-           <table class="rpl-table" id="tracking-table">
-             <thead>
-               <tr>
-                 <th>Timestamp</th>
-                 <th>Date</th>
-                 <th>UTC</th>
-                 <th>Callsign</th>
-                 <th>Position</th>
-                 <th>Altitude</th>
-                 <th>Speed</th>
-                 <th>Direction</th>
-               </tr>
-             </thead>
-             <tbody></tbody>
-           </table>
+    <div class="modal-overlay" id="pdfModal">
+      <div class="modal-box modal-box-lg">
+        <div class="modal-header">
+          <div class="modal-title" id="pdfModalTitle">
+            <i data-lucide="file-text"></i> PDF Preview
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center">
+            <button class="btn btn-pink btn-sm" id="pdfModalDownload">
+              <i data-lucide="download"></i> Download PDF
+            </button>
+            <button class="btn-x" id="btnClosePdfModal">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body" style="padding: 0; overflow: hidden">
+          <iframe
+            id="pdfModalFrame"
+            style="width: 100%; height: 100%; border: none; background: #525659"
+          ></iframe>
         </div>
       </div>
     </div>
-  </main>
-</div>
 
-<div class="ctx-menu" id="ctxMenu">
-  <div class="ctx-item" id="ctxCopy"><i data-lucide="copy"></i> Copy Cell</div>
-  <div class="ctx-item" id="ctxCopyRow"><i data-lucide="rows-3"></i> Copy Row</div>
-  <div class="ctx-item" id="ctxCopyCol"><i data-lucide="columns-3"></i> Copy Column</div>
-  <div class="ctx-sep"></div>
-  <div class="ctx-item" id="ctxPaste"><i data-lucide="clipboard-paste"></i> Paste (from Clipboard)</div>
-  <div class="ctx-item" id="ctxPasteRow"><i data-lucide="arrow-down-to-line"></i> Paste Row Below</div>
-  <div class="ctx-item" id="ctxFillCol"><i data-lucide="paint-bucket"></i> Fill Column (with this value)</div>
-  <div class="ctx-sep"></div>
-  <div class="ctx-item" id="ctxClearCell"><i data-lucide="eraser"></i> Clear Cell</div>
-  <div class="ctx-item" id="ctxDelRow"><i data-lucide="trash-2"></i> Delete Row</div>
-  <div class="ctx-item ctx-danger" id="ctxDelCol"><i data-lucide="trash-2"></i> Delete Column</div>
-  <div class="ctx-sep"></div>
-  <div class="ctx-item" id="ctxInsAbove"><i data-lucide="arrow-up-to-line"></i> Insert Row Above</div>
-  <div class="ctx-item" id="ctxInsBelow"><i data-lucide="arrow-down-to-line"></i> Insert Row Below</div>
-  <div class="ctx-item" id="ctxInsSpacer"><i data-lucide="separator-horizontal"></i> Insert Spacer Here</div>
-  <div class="ctx-item" id="ctxRemSpacer"><i data-lucide="minus"></i> Remove Spacer Above</div>
-</div>
-
-<div class="modal-overlay" id="airportModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <div class="modal-title"><i data-lucide="book-open"></i> Airport Codes Directory (IATA &harr; ICAO)</div>
-      <button class="btn-x" id="btnCloseAirportModal"><i data-lucide="x"></i></button>
-    </div>
-    <div class="modal-body">
-      <div class="airport-search-wrap">
-        <input type="text" id="airportSearchInput" placeholder="Search by city, airport, IATA (3-code), or ICAO (4-code)...">
-      </div>
-      <table class="airport-table">
-        <thead>
-          <tr>
-            <th>Country</th>
-            <th>City / Airport</th>
-            <th>ICAO (4-Code)</th>
-            <th>IATA (3-Code)</th>
-          </tr>
-        </thead>
-        <tbody id="airportTableBody"></tbody>
-      </table>
-    </div>
-    <div class="modal-footer">
-      <span style="font-size:0.75rem; color:#777; margin-right:auto;">Click any code badge to copy</span>
-      <button class="btn btn-ghost btn-sm" id="btnDismissAirportModal">Close</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="pdfModal">
-  <div class="modal-box modal-box-lg">
-    <div class="modal-header">
-      <div class="modal-title" id="pdfModalTitle"><i data-lucide="file-text"></i> PDF Preview</div>
-      <div style="display:flex; gap:0.5rem; align-items:center;">
-        <button class="btn btn-pink btn-sm" id="pdfModalDownload"><i data-lucide="download"></i> Download PDF</button>
-        <button class="btn-x" id="btnClosePdfModal"><i data-lucide="x"></i></button>
+    <div class="modal-overlay" id="excelModal">
+      <div class="modal-box modal-box-lg">
+        <div class="modal-header">
+          <div class="modal-title" id="excelModalTitle">
+            <i data-lucide="file-spreadsheet"></i> Excel Preview
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center">
+            <button class="btn btn-pink btn-sm" id="excelModalDownload">
+              <i data-lucide="download"></i> Download Excel (.xlsx)
+            </button>
+            <button class="btn-x" id="btnCloseExcelModal">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="excel-preview-wrap" id="excelModalContent"></div>
+        </div>
       </div>
     </div>
-    <div class="modal-body" style="padding:0; overflow:hidden;">
-      <iframe id="pdfModalFrame" style="width:100%; height:100%; border:none; background:#525659;"></iframe>
-    </div>
-  </div>
-</div>
 
-<div class="modal-overlay" id="excelModal">
-  <div class="modal-box modal-box-lg">
-    <div class="modal-header">
-      <div class="modal-title" id="excelModalTitle"><i data-lucide="file-spreadsheet"></i> Excel Preview</div>
-      <div style="display:flex; gap:0.5rem; align-items:center;">
-        <button class="btn btn-pink btn-sm" id="excelModalDownload"><i data-lucide="download"></i> Download Excel (.xlsx)</button>
-        <button class="btn-x" id="btnCloseExcelModal"><i data-lucide="x"></i></button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <div class="excel-preview-wrap" id="excelModalContent"></div>
-    </div>
-  </div>
-</div>
+    <div class="toast" id="toast"></div>
 
-<div class="toast" id="toast"></div>
-
-<script src="script.js"></script></body></html>
+    <script src="script.js"></script>
+  </body>
+</html>
