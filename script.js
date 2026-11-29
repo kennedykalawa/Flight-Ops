@@ -480,7 +480,7 @@ function buildRplPdf() {
   const title='JAMBOJET REPETITIVE ACTIVATION LIST FOR '+fmtDate(ds);
   const filtered=getFiltered();
   if(!filtered.length){showToast('No flights match current filter.');return null;}
-  const isFiltered=!!(filterText||filterColKey||sortCol!==null);
+  const isGroupedByTail=(sortCol===null||sortCol===1);
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   const W=297,M=8;
   try{doc.addImage(LOGO_SRC,'JPEG',W/2-35,2,70,14);}
@@ -493,8 +493,12 @@ function buildRplPdf() {
   const body=[];let prev=null;
   for(let i=0;i<filtered.length;i++){
     const f=filtered[i], oi=f._i, crn=normalizeReg(f.reg);
-    if(!isFiltered&&prev!==null&&crn!==prev) body.push([{content:'',colSpan:COLS.length,styles:{fillColor:[200,200,200],minCellHeight:1,cellPadding:0,lineWidth:0}}]);
-    if(spacers.has(oi)) body.push([{content:'',colSpan:COLS.length,styles:{fillColor:[220,220,220],minCellHeight:2,cellPadding:0,lineWidth:0}}]);
+    if(isGroupedByTail&&prev!==null&&crn!==prev) {
+      body.push([{content:'',colSpan:COLS.length,styles:{fillColor:[255,255,255],minCellHeight:3.5,cellPadding:0,lineWidth:0,lineColor:[255,255,255]}}]);
+    }
+    if(spacers.has(oi)) {
+      body.push([{content:'',colSpan:COLS.length,styles:{fillColor:[255,255,255],minCellHeight:3.5,cellPadding:0,lineWidth:0,lineColor:[255,255,255]}}]);
+    }
     body.push(BASE_FIELDS.map(k=>f[k]||'').concat(extraCols.map((_,idx)=>f.extras&&f.extras[idx]||'')));
     prev=crn;
   }
@@ -502,7 +506,16 @@ function buildRplPdf() {
     styles:{font:'helvetica',fontSize:6.5,cellPadding:1.4,textColor:[0,0,0],lineColor:[0,0,0],lineWidth:0.15},
     headStyles:{fillColor:[255,255,255],textColor:[0,0,0],fontStyle:'bold',halign:'center',fontSize:6.5,lineWidth:0.3},
     alternateRowStyles:{fillColor:[255,255,255]},
-    columnStyles:{0:{cellWidth:22},1:{cellWidth:16},2:{cellWidth:13},3:{cellWidth:11},4:{cellWidth:11},5:{cellWidth:11},6:{cellWidth:15},7:{cellWidth:11},8:{cellWidth:11},9:{cellWidth:15},10:{cellWidth:'auto',halign:'left',fontStyle:'bold'}}
+    columnStyles:{0:{cellWidth:22},1:{cellWidth:16},2:{cellWidth:13},3:{cellWidth:11},4:{cellWidth:11},5:{cellWidth:11},6:{cellWidth:15},7:{cellWidth:11},8:{cellWidth:11},9:{cellWidth:15},10:{cellWidth:'auto',halign:'left',fontStyle:'bold'}},
+    didParseCell: function(data){
+      if(data.cell.raw&&data.cell.raw.colSpan===COLS.length){
+        data.cell.styles.lineWidth=0;
+        data.cell.styles.lineColor=[255,255,255];
+        data.cell.styles.fillColor=[255,255,255];
+        data.cell.styles.minCellHeight=3.5;
+        data.cell.styles.cellPadding=0;
+      }
+    }
   });
   let fy=doc.lastAutoTable.finalY+5;
   if(fy>doc.internal.pageSize.getHeight()-25){doc.addPage();fy=20;}
