@@ -361,10 +361,11 @@ function renderPreview() {
   document.getElementById('emptyState').style.display='none';
   const COLS=BASE_LABELS.concat(extraCols.map(c=>c.label));
   const FIELDS=BASE_FIELDS.concat(extraCols.map((_,i)=>`extra_${i}`));
+  const isGroupedByTail=(sortCol===null||sortCol===1);
   let tbody='',prev=null;
   for (let i=0;i<filtered.length;i++) {
     const f=filtered[i], oi=f._i, crn=normalizeReg(f.reg);
-    if (!isFiltered&&prev!==null&&crn!==prev) tbody+=`<tr class="sep"><td colspan="${COLS.length}"></td></tr>`;
+    if (isGroupedByTail&&prev!==null&&crn!==prev) tbody+=`<tr class="sep"><td colspan="${COLS.length}"></td></tr>`;
     if (spacers.has(oi)) tbody+=`<tr class="sep-added" data-oi="${oi}" title="Click to remove spacer"><td colspan="${COLS.length}">• • • SPACER • • •</td></tr>`;
     tbody+=`<tr class="dr" draggable="true" data-oi="${oi}">`;
     BASE_FIELDS.forEach(field=>{ tbody+=`<td contenteditable="true" data-oi="${oi}" data-field="${field}">${f[field]||''}</td>`; });
