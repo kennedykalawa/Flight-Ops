@@ -850,6 +850,7 @@ function sampleTrackingRowsForPages(filtered, targetPages) {
   }
 
   if (boundaryIndices.length >= budget) {
+    if (budget <= 1) return [filtered[0]];
     const step = (boundaryIndices.length - 1) / (budget - 1);
     const chosen = new Set();
     for (let s = 0; s < budget; s++) {
@@ -859,10 +860,16 @@ function sampleTrackingRowsForPages(filtered, targetPages) {
   }
 
   const remainingBudget = budget - boundaryIndices.length;
-  const step = (interiorIndices.length - 1) / (remainingBudget - 1);
   const chosen = new Set(boundaryIndices);
-  for (let s = 0; s < remainingBudget; s++) {
-    chosen.add(interiorIndices[Math.round(s * step)]);
+  if (remainingBudget >= interiorIndices.length) {
+    interiorIndices.forEach(idx => chosen.add(idx));
+  } else if (remainingBudget === 1) {
+    chosen.add(interiorIndices[Math.floor(interiorIndices.length / 2)]);
+  } else if (remainingBudget > 1 && interiorIndices.length > 0) {
+    const step = (interiorIndices.length - 1) / (remainingBudget - 1);
+    for (let s = 0; s < remainingBudget; s++) {
+      chosen.add(interiorIndices[Math.round(s * step)]);
+    }
   }
 
   return Array.from(chosen).sort((a, b) => a - b).map(idx => filtered[idx]);
