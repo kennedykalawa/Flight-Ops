@@ -553,6 +553,8 @@ document.getElementById('btnPreviewPdf').addEventListener('click',()=>{
 // Tracking Report
 
 let trackingRows = [];       // processed rows: {timestamp, date, utc, callsign, position, altitude, speed, direction}
+let trackingExtraCols = [];  // extra user columns: [{label}]
+let trackingSpacers = new Set(); // indices of rows that have a spacer after them
 let trackingFilter = '';
 let trackingFilterCol = '';
 let trackingSortCol = null;
@@ -682,6 +684,8 @@ function finishTrackingLoad(files) {
 
 function clearTracking() {
   trackingRows=[];
+  trackingExtraCols=[];
+  trackingSpacers=new Set();
   document.getElementById('tracking-file-info').style.display='none';
   document.getElementById('tracking-actions').style.display='none';
   document.getElementById('tracking-filterBar').style.display='none';
