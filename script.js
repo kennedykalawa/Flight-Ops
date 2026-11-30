@@ -423,10 +423,59 @@ document.getElementById('ctxPaste').addEventListener('click',()=>{ if(ctxTd){nav
 document.getElementById('ctxPasteRow').addEventListener('click',()=>{ if(clipRow&&ctxRow>=0){flights.splice(ctxRow+1,0,{...clipRow});updateStats();renderPreview();showToast('✓ Row pasted below');}else showToast('Copy a row first'); });
 document.getElementById('ctxFillCol').addEventListener('click',()=>{ if(ctxTd){const field=ctxTd.getAttribute('data-field'),val=ctxTd.textContent.trim();flights.forEach((f,i)=>{if(field.startsWith('extra_')){const exi=parseInt(field.split('_')[1]);f.extras=f.extras||[];f.extras[exi]=val;}else{f[field]=val;}});renderPreview();showToast('✓ Column filled with: '+val);} });
 document.getElementById('ctxClearCell').addEventListener('click',()=>{ if(ctxTd&&ctxRow>=0){const field=ctxTd.getAttribute('data-field');if(field.startsWith('extra_')){const exi=parseInt(field.split('_')[1]);flights[ctxRow].extras[exi]='';}else{flights[ctxRow][field]='';}renderPreview();showToast('✓ Cell cleared');} });
-document.getElementById('ctxDelRow').addEventListener('click',()=>{ if(ctxRow>=0&&flights.length>1){flights.splice(ctxRow,1);updateStats();renderPreview();showToast('✓ Row deleted');} });
+document.getElementById('ctxDelRow').addEventListener('click',()=>{
+  if (ctxModule === 'tracking') {
+    if (ctxRow >= 0 && trackingRows.length > 1) {
+      trackingRows.splice(ctxRow, 1);
+      trackingSpacers.delete(ctxRow);
+      renderTrackingPreview();
+      showToast('✓ Row deleted');
+    } else if (trackingRows.length <= 1) {
+      showToast('Cannot delete the last remaining row');
+    }
+  } else {
+    if (ctxRow >= 0 && flights.length > 1) {
+      flights.splice(ctxRow, 1);
+      spacers.delete(ctxRow);
+      updateStats();
+      renderPreview();
+      showToast('✓ Row deleted');
+    }
+  }
+});
 document.getElementById('ctxDelCol').addEventListener('click',()=>{ if(ctxTd){const field=ctxTd.getAttribute('data-field');if(field.startsWith('extra_')){const exi=parseInt(field.split('_')[1]);extraCols.splice(exi,1);flights.forEach(f=>{if(f.extras)f.extras.splice(exi,1);});renderPreview();showToast('✓ Column deleted');}else showToast('Cannot delete a base column');} });
-document.getElementById('ctxInsAbove').addEventListener('click',()=>{ if(ctxRow>=0){flights.splice(ctxRow,0,{callSign:'',reg:'',type:'',dep:'',dest:'',altn:'',eobt:'',qbd:'0400',rvsm:'-',tcas:'EQPD',captain:'',extras:[]});updateStats();renderPreview();showToast('✓ Row inserted above');} });
-document.getElementById('ctxInsBelow').addEventListener('click',()=>{ if(ctxRow>=0){flights.splice(ctxRow+1,0,{callSign:'',reg:'',type:'',dep:'',dest:'',altn:'',eobt:'',qbd:'0400',rvsm:'-',tcas:'EQPD',captain:'',extras:[]});updateStats();renderPreview();showToast('✓ Row inserted below');} });
+document.getElementById('ctxInsAbove').addEventListener('click',()=>{
+  if (ctxModule === 'tracking') {
+    if (ctxRow >= 0) {
+      trackingRows.splice(ctxRow, 0, {timestamp:'',date:'',utc:'',callsign:'',position:'',altitude:'',speed:'',direction:'',extras:Array(trackingExtraCols.length).fill('')});
+      renderTrackingPreview();
+      showToast('✓ Row inserted above');
+    }
+  } else {
+    if (ctxRow >= 0) {
+      flights.splice(ctxRow, 0, {callSign:'',reg:'',type:'',dep:'',dest:'',altn:'',eobt:'',qbd:'0400',rvsm:'-',tcas:'EQPD',captain:'',extras:[]});
+      updateStats();
+      renderPreview();
+      showToast('✓ Row inserted above');
+    }
+  }
+});
+document.getElementById('ctxInsBelow').addEventListener('click',()=>{
+  if (ctxModule === 'tracking') {
+    if (ctxRow >= 0) {
+      trackingRows.splice(ctxRow + 1, 0, {timestamp:'',date:'',utc:'',callsign:'',position:'',altitude:'',speed:'',direction:'',extras:Array(trackingExtraCols.length).fill('')});
+      renderTrackingPreview();
+      showToast('✓ Row inserted below');
+    }
+  } else {
+    if (ctxRow >= 0) {
+      flights.splice(ctxRow + 1, 0, {callSign:'',reg:'',type:'',dep:'',dest:'',altn:'',eobt:'',qbd:'0400',rvsm:'-',tcas:'EQPD',captain:'',extras:[]});
+      updateStats();
+      renderPreview();
+      showToast('✓ Row inserted below');
+    }
+  }
+});
 document.getElementById('ctxInsSpacer').addEventListener('click',()=>{ if(ctxRow>=0){spacers.add(ctxRow);renderPreview();showToast('✓ Spacer inserted');} });
 document.getElementById('ctxRemSpacer').addEventListener('click',()=>{ if(ctxRow>=0){spacers.delete(ctxRow);renderPreview();showToast('✓ Spacer removed');} });
 
