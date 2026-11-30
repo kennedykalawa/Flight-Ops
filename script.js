@@ -1144,6 +1144,26 @@ document.getElementById('tracking-clear-spacers')?.addEventListener('click',()=>
   showToast('✓ All spacers cleared');
 });
 
+document.getElementById('tracking-copy-table')?.addEventListener('click',()=>{
+  const tbl=document.getElementById('tracking-table');if(!tbl)return;
+  const filtered=getFilteredTracking();
+  if(!filtered.length){showToast('No tracking data to copy.');return;}
+  const allHeaders=TRACKING_HEADERS.concat(trackingExtraCols.map(c=>c.label));
+  const isGroupedByCallsign=(trackingSortCol===3);
+  let tsv=allHeaders.join('\t')+'\n';
+  let prevCallsign=null;
+  filtered.forEach(r=>{
+    const cs=r.callsign||'';
+    if(isGroupedByCallsign&&prevCallsign!==null&&cs!==prevCallsign) tsv+='\n';
+    if(trackingSpacers.has(r._i)) tsv+='\n';
+    const rowVals=TRACKING_FIELDS.map(k=>r[k]||'').concat(trackingExtraCols.map((_,i)=>(r.extras&&r.extras[i]!==undefined)?r.extras[i]:''));
+    tsv+=rowVals.join('\t')+'\n';
+    prevCallsign=cs;
+  });
+  navigator.clipboard?.writeText(tsv).catch(()=>{});
+  showToast(`✓ Copied ${filtered.length} tracking records to clipboard`);
+});
+
 document.getElementById('tracking-filterText').addEventListener('input',e=>{ trackingFilter=e.target.value; renderTrackingPreview(); });
 document.getElementById('tracking-filterCol').addEventListener('change',e=>{ trackingFilterCol=e.target.value; renderTrackingPreview(); });
 document.getElementById('tracking-btnClearFilter').addEventListener('click',()=>{ trackingFilter=''; trackingFilterCol=''; document.getElementById('tracking-filterText').value=''; document.getElementById('tracking-filterCol').value=''; renderTrackingPreview(); });
