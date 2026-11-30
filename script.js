@@ -1034,11 +1034,12 @@ function renderTrackingPreview() {
 
   const tbody=document.querySelector('#tracking-table tbody');
   tbody.innerHTML='';
-  const isGroupedByCallsign = (trackingSortCol === 3);
+  const isGroupedByCallsign = (trackingSortCol === null || trackingSortCol === 3);
   let prevCallsign = null;
 
   filtered.forEach((r,i)=>{
-    if (isGroupedByCallsign && prevCallsign !== null && (r.callsign || '') !== prevCallsign) {
+    const cs = (r.callsign || '').trim().toUpperCase();
+    if (isGroupedByCallsign && prevCallsign !== null && cs !== prevCallsign) {
       const sepTr = document.createElement('tr');
       sepTr.className = 'sep';
       sepTr.innerHTML = `<td colspan="${allHeaders.length}"></td>`;
@@ -1172,11 +1173,11 @@ document.getElementById('tracking-copy-table')?.addEventListener('click',()=>{
   const filtered=getFilteredTracking();
   if(!filtered.length){showToast('No tracking data to copy.');return;}
   const allHeaders=TRACKING_HEADERS.concat(trackingExtraCols.map(c=>c.label));
-  const isGroupedByCallsign=(trackingSortCol===3);
+  const isGroupedByCallsign = (trackingSortCol === null || trackingSortCol === 3);
   let tsv=allHeaders.join('\t')+'\n';
   let prevCallsign=null;
   filtered.forEach(r=>{
-    const cs=r.callsign||'';
+    const cs=(r.callsign||'').trim().toUpperCase();
     if(isGroupedByCallsign&&prevCallsign!==null&&cs!==prevCallsign) tsv+='\n';
     if(trackingSpacers.has(r._i)) tsv+='\n';
     const rowVals=TRACKING_FIELDS.map(k=>r[k]||'').concat(trackingExtraCols.map((_,i)=>(r.extras&&r.extras[i]!==undefined)?r.extras[i]:''));
@@ -1335,13 +1336,13 @@ function buildTrackingPdf() {
 
   const allHeaders = TRACKING_HEADERS.concat(trackingExtraCols.map(c => c.label));
   const totalCols = allHeaders.length;
-  const isGroupedByCallsign = (trackingSortCol === 3);
+  const isGroupedByCallsign = (trackingSortCol === null || trackingSortCol === 3);
   let prevCallsign = null;
   const body = [];
 
   for (let i = 0; i < exportRows.length; i++) {
     const r = exportRows[i];
-    const cs = r.callsign || '';
+    const cs = (r.callsign || '').trim().toUpperCase();
     if (isGroupedByCallsign && prevCallsign !== null && cs !== prevCallsign) {
       body.push([{
         content: '',
@@ -1412,12 +1413,12 @@ function buildTrackingExcel() {
     Array(totalCols).fill(''),
     allHeaders
   ];
-  const isGroupedByCallsign=(trackingSortCol===3);
-  let prevCallsign=null;
+  const isGroupedByCallsign = (trackingSortCol === null || trackingSortCol === 3);
+  let prevCallsign = null;
 
   for(let i=0;i<filtered.length;i++){
     const r=filtered[i];
-    const cs=r.callsign||'';
+    const cs = (r.callsign || '').trim().toUpperCase();
     if(isGroupedByCallsign&&prevCallsign!==null&&cs!==prevCallsign){
       aoa.push(Array(totalCols).fill(''));
     }
