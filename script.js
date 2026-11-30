@@ -1213,23 +1213,17 @@ function updateTrackingPageHint() {
 
   if(target==='all'){
     const estPages=filtered?(filtered<=44?1:1+Math.ceil((filtered-44)/50)):0;
-    hintEl.textContent=total?`All ${filtered} records (~${estPages} pages)`:'All records (full data)';
+    hintEl.textContent=total?`All ${filtered} records (~${estPages} pages)`:'All records (natural flow)';
     return;
   }
 
   const p=target;
-  const budget=p===1?44:44+(p-1)*50;
   if(!total){
-    hintEl.textContent=`Target: ${p} page${p>1?'s':''} (~${budget} records)`;
+    hintEl.textContent=`Target: ${p} page${p>1?'s':''} (auto-fit all records)`;
     return;
   }
 
-  if(filtered<=budget){
-    const estPages=filtered<=44?(filtered===0?0:1):1+Math.ceil((filtered-44)/50);
-    hintEl.textContent=`All ${filtered} records fit in ${estPages} of ${p} page${p>1?'s':''}`;
-  }else{
-    hintEl.textContent=`Sampling ~${budget} of ${filtered} records for ${p} page${p>1?'s':''}`;
-  }
+  hintEl.textContent=`All ${filtered} records fitted into ${p} page${p>1?'s':''} (100% full data)`;
 }
 
 const trackingPageTargetEl=document.getElementById('tracking-page-target');
@@ -1265,55 +1259,35 @@ function buildTrackingTitle() {
   return parts.join(' : ');
 }
 
-function sampleTrackingRowsForPages(filtered, targetPages) {
-  if (targetPages === 'all') return filtered;
+function calculateTrackingPdfLayout(totalItems, targetPages) {
+  if (targetPages === 'all' || targetPages === 'auto') {
+    return { fontSize: 6.0, headFontSize: 6.2, cellPadding: 0.8, minCellHeight: 3.5, spacerHeight: 3.5, topMargin: 10, bottomMargin: 12 };
+  }
   const p = Math.max(1, parseInt(targetPages, 10) || 5);
-  const budget = p === 1 ? 44 : 44 + (p - 1) * 50;
-  if (filtered.length <= budget) return filtered;
+  const totalAvailHeight = (p === 1 ? 165 : 165 + (p - 1) * 188) - (p * 5);
+  const hRow = Math.max(1.3, totalAvailHeight / Math.max(1, totalItems));
 
-  const isBoundary = new Array(filtered.length).fill(false);
-  let lastCs = null;
-  for (let i = 0; i < filtered.length; i++) {
-    const cs = (filtered[i].callsign || '').trim().toUpperCase();
-    if (i === 0 || cs !== lastCs || trackingSpacers.has(filtered[i]._i)) {
-      isBoundary[i] = true;
-      if (i > 0) isBoundary[i - 1] = true;
-    }
-    lastCs = cs;
-  }
-  isBoundary[filtered.length - 1] = true;
+  let fontSize = 6.0;
+  let headFontSize = 6.2;
+  let cellPadding = 0.8;
+  let minCellHeight = 3.5;
+  let spacerHeight = 3.5;
 
-  const boundaryIndices = [];
-  const interiorIndices = [];
-  for (let i = 0; i < filtered.length; i++) {
-    if (isBoundary[i]) boundaryIndices.push(i);
-    else interiorIndices.push(i);
-  }
-
-  if (boundaryIndices.length >= budget) {
-    if (budget <= 1) return [filtered[0]];
-    const step = (boundaryIndices.length - 1) / (budget - 1);
-    const chosen = new Set();
-    for (let s = 0; s < budget; s++) {
-      chosen.add(boundaryIndices[Math.round(s * step)]);
-    }
-    return Array.from(chosen).sort((a, b) => a - b).map(idx => filtered[idx]);
+  if (hRow >= 3.8) {
+    fontSize = 6.2; headFontSize = 6.4; cellPadding = 0.85; minCellHeight = 3.5; spacerHeight = 3.5;
+  } else if (hRow >= 3.2) {
+    fontSize = 6.0; headFontSize = 6.2; cellPadding = 0.70; minCellHeight = 3.0; spacerHeight = 3.0;
+  } else if (hRow >= 2.6) {
+    fontSize = 5.5; headFontSize = 5.8; cellPadding = 0.50; minCellHeight = 2.6; spacerHeight = 2.5;
+  } else if (hRow >= 2.1) {
+    fontSize = 5.0; headFontSize = 5.3; cellPadding = 0.35; minCellHeight = 2.1; spacerHeight = 2.0;
+  } else if (hRow >= 1.7) {
+    fontSize = 4.5; headFontSize = 4.8; cellPadding = 0.24; minCellHeight = 1.7; spacerHeight = 1.6;
+  } else {
+    fontSize = 4.0; headFontSize = 4.3; cellPadding = 0.15; minCellHeight = 1.4; spacerHeight = 1.3;
   }
 
-  const remainingBudget = budget - boundaryIndices.length;
-  const chosen = new Set(boundaryIndices);
-  if (remainingBudget >= interiorIndices.length) {
-    interiorIndices.forEach(idx => chosen.add(idx));
-  } else if (remainingBudget === 1) {
-    chosen.add(interiorIndices[Math.floor(interiorIndices.length / 2)]);
-  } else if (remainingBudget > 1 && interiorIndices.length > 0) {
-    const step = (interiorIndices.length - 1) / (remainingBudget - 1);
-    for (let s = 0; s < remainingBudget; s++) {
-      chosen.add(interiorIndices[Math.round(s * step)]);
-    }
-  }
-
-  return Array.from(chosen).sort((a, b) => a - b).map(idx => filtered[idx]);
+  return { fontSize, headFontSize, cellPadding, minCellHeight, spacerHeight, topMargin: 8, bottomMargin: 10, targetP: p };
 }
 
 // Tracking export builders
@@ -1322,84 +1296,129 @@ function buildTrackingPdf() {
   const filtered=getFilteredTracking();
   if (!filtered.length){showToast('No data to export');return null;}
   const targetPages=getSelectedTrackingTargetPages();
-  const exportRows=sampleTrackingRowsForPages(filtered, targetPages);
-  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
-  const W=297,M=8;
   const fullTitle=buildTrackingTitle();
-
-  try{doc.addImage(LOGO_SRC,'JPEG',W/2-35,2,70,14);}
-  catch(e){doc.setFont('helvetica','bolditalic');doc.setFontSize(20);doc.setTextColor(0,0,0);doc.text('Jambojet',W/2,11,{align:'center'});}
-  doc.setLineWidth(0.5);doc.setDrawColor(0,0,0);doc.line(M,18,W-M,18);
-  let y=20;
-  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(0,0,0);
-  doc.text(fullTitle,W/2,y+5,{align:'center'});doc.line(M,y+7,W-M,y+7);y+=9;
-
   const allHeaders = TRACKING_HEADERS.concat(trackingExtraCols.map(c => c.label));
   const totalCols = allHeaders.length;
   const isGroupedByCallsign = (trackingSortCol === null || trackingSortCol === 3);
-  let prevCallsign = null;
-  const body = [];
 
-  for (let i = 0; i < exportRows.length; i++) {
-    const r = exportRows[i];
-    const cs = (r.callsign || '').trim().toUpperCase();
-    if (isGroupedByCallsign && prevCallsign !== null && cs !== prevCallsign) {
-      body.push([{
-        content: '',
-        colSpan: totalCols,
-        styles: { fillColor: [255, 255, 255], minCellHeight: 3.5, cellPadding: 0, lineWidth: 0, lineColor: [255, 255, 255] }
-      }]);
+  let spacerCount = 0;
+  let prevCs = null;
+  for (let i = 0; i < filtered.length; i++) {
+    const cs = (filtered[i].callsign || '').trim().toUpperCase();
+    if (isGroupedByCallsign && prevCs !== null && cs !== prevCs) spacerCount++;
+    if (trackingSpacers.has(filtered[i]._i)) spacerCount++;
+    prevCs = cs;
+  }
+  const totalItems = filtered.length + spacerCount;
+  const layout = calculateTrackingPdfLayout(totalItems, targetPages);
+
+  function createPdf(params) {
+    const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const W=297,M=8;
+    try{doc.addImage(LOGO_SRC,'JPEG',W/2-35,2,70,14);}
+    catch(e){doc.setFont('helvetica','bolditalic');doc.setFontSize(20);doc.setTextColor(0,0,0);doc.text('Jambojet',W/2,11,{align:'center'});}
+    doc.setLineWidth(0.5);doc.setDrawColor(0,0,0);doc.line(M,18,W-M,18);
+    let y=20;
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(0,0,0);
+    doc.text(fullTitle,W/2,y+5,{align:'center'});doc.line(M,y+7,W-M,y+7);y+=9;
+
+    const body = [];
+    let prevCallsign = null;
+    for (let i = 0; i < filtered.length; i++) {
+      const r = filtered[i];
+      const cs = (r.callsign || '').trim().toUpperCase();
+      if (isGroupedByCallsign && prevCallsign !== null && cs !== prevCallsign) {
+        body.push([{
+          content: '',
+          colSpan: totalCols,
+          styles: { fillColor: [255, 255, 255], minCellHeight: params.spacerHeight, cellPadding: 0, lineWidth: 0, lineColor: [255, 255, 255] }
+        }]);
+      }
+      if (trackingSpacers.has(r._i)) {
+        body.push([{
+          content: '',
+          colSpan: totalCols,
+          styles: { fillColor: [255, 255, 255], minCellHeight: params.spacerHeight, cellPadding: 0, lineWidth: 0, lineColor: [255, 255, 255] }
+        }]);
+      }
+      const rowVals = TRACKING_FIELDS.map(k => String(r[k] || '')).concat(
+        trackingExtraCols.map((_, idx) => String((r.extras && r.extras[idx] !== undefined) ? r.extras[idx] : ''))
+      );
+      body.push(rowVals);
+      prevCallsign = cs;
     }
-    if (trackingSpacers.has(r._i)) {
-      body.push([{
-        content: '',
-        colSpan: totalCols,
-        styles: { fillColor: [255, 255, 255], minCellHeight: 3.5, cellPadding: 0, lineWidth: 0, lineColor: [255, 255, 255] }
-      }]);
-    }
-    const rowVals = TRACKING_FIELDS.map(k => String(r[k] || '')).concat(
-      trackingExtraCols.map((_, idx) => String((r.extras && r.extras[idx] !== undefined) ? r.extras[idx] : ''))
-    );
-    body.push(rowVals);
-    prevCallsign = cs;
+
+    const columnStyles = {
+      0:{cellWidth:22},1:{cellWidth:20},2:{cellWidth:18},3:{cellWidth:18},
+      4:{cellWidth:36},5:{cellWidth:16},6:{cellWidth:14},7:{cellWidth: trackingExtraCols.length ? 18 : 'auto'}
+    };
+    trackingExtraCols.forEach((_, idx) => {
+      const colIdx = TRACKING_FIELDS.length + idx;
+      columnStyles[colIdx] = { cellWidth: (idx === trackingExtraCols.length - 1) ? 'auto' : 22 };
+    });
+
+    doc.autoTable({
+      head:[allHeaders],
+      body,
+      startY:y,
+      margin:{left:M,right:M,top:params.topMargin,bottom:params.bottomMargin},
+      styles:{
+        font:'helvetica',
+        fontSize:params.fontSize,
+        cellPadding:params.cellPadding,
+        minCellHeight:params.minCellHeight,
+        textColor:[0,0,0],
+        lineColor:[0,0,0],
+        lineWidth:0.15
+      },
+      headStyles:{
+        fillColor:[255,255,255],
+        textColor:[0,0,0],
+        fontStyle:'bold',
+        halign:'center',
+        fontSize:params.headFontSize,
+        lineWidth:0.3
+      },
+      alternateRowStyles:{fillColor:[255,255,255]},
+      columnStyles,
+      didParseCell: function(data){
+        if(data.cell.raw && data.cell.raw.colSpan === totalCols){
+          data.cell.styles.lineWidth = 0;
+          data.cell.styles.lineColor = [255, 255, 255];
+          data.cell.styles.fillColor = [255, 255, 255];
+          data.cell.styles.minCellHeight = params.spacerHeight;
+          data.cell.styles.cellPadding = 0;
+          return;
+        }
+        if(data.section==='head'){data.cell.styles.halign='center';}else{if(data.column.index<=3||data.column.index>=5)data.cell.styles.halign='center';}
+      },
+      didDrawPage: function(data){
+        doc.setFont('helvetica','normal');
+        doc.setFontSize(6.5);
+        doc.setTextColor(100,100,100);
+        doc.text(`Page ${data.pageNumber}`,W-M,204,{align:'right'});
+        doc.text(`Flight Operations Tracking • Confidential`,M,204);
+      }
+    });
+
+    return doc;
   }
 
-  const columnStyles = {
-    0:{cellWidth:22},1:{cellWidth:20},2:{cellWidth:18},3:{cellWidth:18},
-    4:{cellWidth:36},5:{cellWidth:16},6:{cellWidth:14},7:{cellWidth: trackingExtraCols.length ? 18 : 'auto'}
-  };
-  trackingExtraCols.forEach((_, idx) => {
-    const colIdx = TRACKING_FIELDS.length + idx;
-    columnStyles[colIdx] = { cellWidth: (idx === trackingExtraCols.length - 1) ? 'auto' : 22 };
-  });
+  let doc = createPdf(layout);
+  if (layout.targetP && doc.internal.getNumberOfPages() > layout.targetP) {
+    const tight = {
+      ...layout,
+      fontSize: Math.max(3.8, layout.fontSize - 0.4),
+      headFontSize: Math.max(4.0, layout.headFontSize - 0.4),
+      cellPadding: Math.max(0.12, layout.cellPadding - 0.12),
+      minCellHeight: Math.max(1.3, layout.minCellHeight - 0.3),
+      spacerHeight: Math.max(1.2, layout.spacerHeight - 0.3)
+    };
+    doc = createPdf(tight);
+  }
 
-  doc.autoTable({
-    head:[allHeaders],body,startY:y,margin:{left:M,right:M,top:10,bottom:12},
-    styles:{font:'helvetica',fontSize:6.0,cellPadding:0.8,textColor:[0,0,0],lineColor:[0,0,0],lineWidth:0.15},
-    headStyles:{fillColor:[255,255,255],textColor:[0,0,0],fontStyle:'bold',halign:'center',fontSize:6.2,lineWidth:0.3},
-    alternateRowStyles:{fillColor:[255,255,255]},
-    columnStyles,
-    didParseCell: function(data){
-      if(data.cell.raw && data.cell.raw.colSpan === totalCols){
-        data.cell.styles.lineWidth = 0;
-        data.cell.styles.lineColor = [255, 255, 255];
-        data.cell.styles.fillColor = [255, 255, 255];
-        data.cell.styles.minCellHeight = 3.5;
-        data.cell.styles.cellPadding = 0;
-        return;
-      }
-      if(data.section==='head'){data.cell.styles.halign='center';}else{if(data.column.index<=3||data.column.index>=5)data.cell.styles.halign='center';}
-    },
-    didDrawPage: function(data){
-      doc.setFont('helvetica','normal');
-      doc.setFontSize(6.5);
-      doc.setTextColor(100,100,100);
-      doc.text(`Page ${data.pageNumber}`,W-M,204,{align:'right'});
-      doc.text(`Flight Operations Tracking • Confidential`,M,204);
-    }
-  });
   const ds=document.getElementById('tracking-report-date').value||new Date().toISOString().split('T')[0];
-  return { doc, filename: `JMA_TRACKING_${ds}.pdf`, count: exportRows.length, pages: doc.internal.getNumberOfPages(), type: 'tracking' };
+  return { doc, filename: `JMA_TRACKING_${ds}.pdf`, count: filtered.length, pages: doc.internal.getNumberOfPages(), type: 'tracking' };
 }
 
 function buildTrackingExcel() {
