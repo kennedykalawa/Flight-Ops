@@ -950,9 +950,20 @@ function loadTrackingFiles(files) {
   });
 }
 
+function defaultTrackingSort() {
+  trackingRows.sort((a,b)=>{
+    const csa=(a.callsign||'').trim().toUpperCase();
+    const csb=(b.callsign||'').trim().toUpperCase();
+    if(csa!==csb) return csa.localeCompare(csb);
+    return (parseFloat(a.timestamp)||0)-(parseFloat(b.timestamp)||0);
+  });
+  trackingSortCol=null;
+  trackingSortDir='asc';
+}
+
 function finishTrackingLoad(files) {
   if (!trackingRows.length) { showToast('No tracking data found in files.'); return; }
-  trackingRows.sort((a,b)=>{ const ta=parseFloat(a.timestamp)||0,tb=parseFloat(b.timestamp)||0; return ta-tb; });
+  defaultTrackingSort();
   document.getElementById('tracking-file-info').style.display='flex';
   document.getElementById('tracking-fiName').textContent=files.length===1?files[0].name:`${files.length} files loaded`;
   document.getElementById('tracking-fiCount').textContent=`${trackingRows.length} records`;
@@ -1115,6 +1126,12 @@ document.querySelector('#tracking-table thead')?.addEventListener('click',e=>{
   if(trackingSortCol===ci){trackingSortDir=trackingSortDir==='asc'?'desc':'asc';}else{trackingSortCol=ci;trackingSortDir='asc';}
   const allHeaders = TRACKING_HEADERS.concat(trackingExtraCols.map(c=>c.label));
   renderTrackingPreview(); showToast(`✓ Sorted by ${allHeaders[ci] || 'Column'}`);
+});
+
+document.getElementById('tracking-sort-default')?.addEventListener('click',()=>{
+  defaultTrackingSort();
+  renderTrackingPreview();
+  showToast('✓ Re-sorted by Callsign');
 });
 
 document.getElementById('tracking-add-row').addEventListener('click',()=>{
