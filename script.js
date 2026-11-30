@@ -1080,6 +1080,20 @@ document.getElementById('tracking-add-col')?.addEventListener('click',()=>{
   }
 });
 
+document.getElementById('tracking-add-spacer')?.addEventListener('click',()=>{
+  if(trackingRows.length){
+    trackingSpacers.add(trackingRows.length - 1);
+    renderTrackingPreview();
+    showToast('✓ Spacer added at end');
+  }
+});
+
+document.getElementById('tracking-clear-spacers')?.addEventListener('click',()=>{
+  trackingSpacers = new Set();
+  renderTrackingPreview();
+  showToast('✓ All spacers cleared');
+});
+
 document.getElementById('tracking-filterText').addEventListener('input',e=>{ trackingFilter=e.target.value; renderTrackingPreview(); });
 document.getElementById('tracking-filterCol').addEventListener('change',e=>{ trackingFilterCol=e.target.value; renderTrackingPreview(); });
 document.getElementById('tracking-btnClearFilter').addEventListener('click',()=>{ trackingFilter=''; trackingFilterCol=''; document.getElementById('tracking-filterText').value=''; document.getElementById('tracking-filterCol').value=''; renderTrackingPreview(); });
