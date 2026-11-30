@@ -216,16 +216,16 @@
               <label>PDF Page Target</label>
               <div class="page-target-wrap">
                 <select id="tracking-page-target">
-                  <option value="1">1 Page (Executive Summary)</option>
+                  <option value="5" selected>5 Pages (Standard)</option>
+                  <option value="6">6 Pages (Standard)</option>
+                  <option value="1">1 Page</option>
                   <option value="2">2 Pages</option>
                   <option value="3">3 Pages</option>
                   <option value="4">4 Pages</option>
-                  <option value="5" selected>5 Pages (Standard)</option>
-                  <option value="6">6 Pages</option>
                   <option value="8">8 Pages</option>
                   <option value="10">10 Pages</option>
                   <option value="custom">Custom Page Count...</option>
-                  <option value="all">All Records (Full Data)</option>
+                  <option value="all">All Records (Auto/Natural Flow)</option>
                 </select>
                 <input
                   type="number"
@@ -239,7 +239,7 @@
                 />
               </div>
               <span class="field-hint" id="tracking-page-hint"
-                >Target: 5 pages (~244 records)</span
+                >Target: 5 pages (auto-fit all records)</span
               >
             </div>
           </div>
