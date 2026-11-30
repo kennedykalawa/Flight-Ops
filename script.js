@@ -1317,15 +1317,35 @@ function buildTrackingExcel() {
   const filtered=getFilteredTracking();
   if (!filtered.length){showToast('No data to export');return null;}
   const fullTitle=buildTrackingTitle();
+  const allHeaders=TRACKING_HEADERS.concat(trackingExtraCols.map(c=>c.label));
+  const totalCols=allHeaders.length;
   const aoa=[
-    [fullTitle,...Array(TRACKING_HEADERS.length-1).fill('')],
-    Array(TRACKING_HEADERS.length).fill(''),
-    TRACKING_HEADERS
+    [fullTitle,...Array(totalCols-1).fill('')],
+    Array(totalCols).fill(''),
+    allHeaders
   ];
-  filtered.forEach(r=>{ aoa.push(TRACKING_FIELDS.map(k=>r[k]||'')); });
+  const isGroupedByCallsign=(trackingSortCol===3);
+  let prevCallsign=null;
+
+  for(let i=0;i<filtered.length;i++){
+    const r=filtered[i];
+    const cs=r.callsign||'';
+    if(isGroupedByCallsign&&prevCallsign!==null&&cs!==prevCallsign){
+      aoa.push(Array(totalCols).fill(''));
+    }
+    if(trackingSpacers.has(r._i)){
+      aoa.push(Array(totalCols).fill(''));
+    }
+    const rowVals=TRACKING_FIELDS.map(k=>r[k]||'').concat(trackingExtraCols.map((_,idx)=>(r.extras&&r.extras[idx]!==undefined)?r.extras[idx]:''));
+    aoa.push(rowVals);
+    prevCallsign=cs;
+  }
+
   const ws=XLSX.utils.aoa_to_sheet(aoa);
-  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:TRACKING_HEADERS.length-1}},{s:{r:1,c:0},e:{r:1,c:TRACKING_HEADERS.length-1}}];
-  ws['!cols']=[{wch:14},{wch:14},{wch:12},{wch:12},{wch:24},{wch:10},{wch:8},{wch:10}];
+  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:totalCols-1}},{s:{r:1,c:0},e:{r:1,c:totalCols-1}}];
+  const baseCols=[{wch:14},{wch:14},{wch:12},{wch:12},{wch:24},{wch:10},{wch:8},{wch:10}];
+  const extraColWidths=trackingExtraCols.map(()=>({wch:16}));
+  ws['!cols']=baseCols.concat(extraColWidths);
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Tracking_Report');
   const ds=document.getElementById('tracking-report-date').value||new Date().toISOString().split('T')[0];
   return { aoa, wb, filename: `JMA_TRACKING_${ds}.xlsx`, count: filtered.length, type: 'tracking' };
