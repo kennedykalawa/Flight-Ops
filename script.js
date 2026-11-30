@@ -1231,7 +1231,7 @@ function sampleTrackingRowsForPages(filtered, targetPages) {
   let lastCs = null;
   for (let i = 0; i < filtered.length; i++) {
     const cs = (filtered[i].callsign || '').trim().toUpperCase();
-    if (i === 0 || cs !== lastCs) {
+    if (i === 0 || cs !== lastCs || trackingSpacers.has(filtered[i]._i)) {
       isBoundary[i] = true;
       if (i > 0) isBoundary[i - 1] = true;
     }
@@ -1290,17 +1290,62 @@ function buildTrackingPdf() {
   doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(0,0,0);
   doc.text(fullTitle,W/2,y+5,{align:'center'});doc.line(M,y+7,W-M,y+7);y+=9;
 
-  const body=exportRows.map(r=>TRACKING_FIELDS.map(k=>String(r[k]||'')));
+  const allHeaders = TRACKING_HEADERS.concat(trackingExtraCols.map(c => c.label));
+  const totalCols = allHeaders.length;
+  const isGroupedByCallsign = (trackingSortCol === 3);
+  let prevCallsign = null;
+  const body = [];
+
+  for (let i = 0; i < exportRows.length; i++) {
+    const r = exportRows[i];
+    const cs = r.callsign || '';
+    if (isGroupedByCallsign && prevCallsign !== null && cs !== prevCallsign) {
+      body.push([{
+        content: '',
+        colSpan: totalCols,
+        styles: { fillColor: [255, 255, 255], minCellHeight: 3.5, cellPadding: 0, lineWidth: 0, lineColor: [255, 255, 255] }
+      }]);
+    }
+    if (trackingSpacers.has(r._i)) {
+      body.push([{
+        content: '',
+        colSpan: totalCols,
+        styles: { fillColor: [255, 255, 255], minCellHeight: 3.5, cellPadding: 0, lineWidth: 0, lineColor: [255, 255, 255] }
+      }]);
+    }
+    const rowVals = TRACKING_FIELDS.map(k => String(r[k] || '')).concat(
+      trackingExtraCols.map((_, idx) => String((r.extras && r.extras[idx] !== undefined) ? r.extras[idx] : ''))
+    );
+    body.push(rowVals);
+    prevCallsign = cs;
+  }
+
+  const columnStyles = {
+    0:{cellWidth:22},1:{cellWidth:20},2:{cellWidth:18},3:{cellWidth:18},
+    4:{cellWidth:36},5:{cellWidth:16},6:{cellWidth:14},7:{cellWidth: trackingExtraCols.length ? 18 : 'auto'}
+  };
+  trackingExtraCols.forEach((_, idx) => {
+    const colIdx = TRACKING_FIELDS.length + idx;
+    columnStyles[colIdx] = { cellWidth: (idx === trackingExtraCols.length - 1) ? 'auto' : 22 };
+  });
+
   doc.autoTable({
-    head:[TRACKING_HEADERS],body,startY:y,margin:{left:M,right:M,top:10,bottom:12},
+    head:[allHeaders],body,startY:y,margin:{left:M,right:M,top:10,bottom:12},
     styles:{font:'helvetica',fontSize:6.0,cellPadding:0.8,textColor:[0,0,0],lineColor:[0,0,0],lineWidth:0.15},
     headStyles:{fillColor:[255,255,255],textColor:[0,0,0],fontStyle:'bold',halign:'center',fontSize:6.2,lineWidth:0.3},
     alternateRowStyles:{fillColor:[255,255,255]},
-    columnStyles:{
-      0:{cellWidth:22},1:{cellWidth:20},2:{cellWidth:18},3:{cellWidth:18},
-      4:{cellWidth:36},5:{cellWidth:16},6:{cellWidth:14},7:{cellWidth:'auto'}
+    columnStyles,
+    didParseCell: function(data){
+      if(data.cell.raw && data.cell.raw.colSpan === totalCols){
+        data.cell.styles.lineWidth = 0;
+        data.cell.styles.lineColor = [255, 255, 255];
+        data.cell.styles.fillColor = [255, 255, 255];
+        data.cell.styles.minCellHeight = 3.5;
+        data.cell.styles.cellPadding = 0;
+        return;
+      }
+      if(data.section==='head'){data.cell.styles.halign='center';}else{if(data.column.index<=3||data.column.index>=5)data.cell.styles.halign='center';}
     },
-    didParseCell: function(data){ if(data.section==='head'){data.cell.styles.halign='center';}else{if(data.column.index<=3||data.column.index>=5)data.cell.styles.halign='center';} },
     didDrawPage: function(data){
       doc.setFont('helvetica','normal');
       doc.setFontSize(6.5);
