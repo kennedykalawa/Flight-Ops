@@ -614,7 +614,27 @@ document.getElementById('ctxDelRow').addEventListener('click',()=>{
     }
   }
 });
-document.getElementById('ctxDelCol').addEventListener('click',()=>{ if(ctxTd){const field=ctxTd.getAttribute('data-field');if(field.startsWith('extra_')){const exi=parseInt(field.split('_')[1]);extraCols.splice(exi,1);flights.forEach(f=>{if(f.extras)f.extras.splice(exi,1);});renderPreview();showToast('✓ Column deleted');}else showToast('Cannot delete a base column');} });
+document.getElementById('ctxDelCol').addEventListener('click',()=>{
+  if(ctxTd){
+    const field=ctxTd.getAttribute('data-field');
+    if(field && field.startsWith('extra_')){
+      const exi=parseInt(field.split('_')[1], 10);
+      if (ctxModule === 'tracking') {
+        trackingExtraCols.splice(exi, 1);
+        trackingRows.forEach(r => { if(r.extras) r.extras.splice(exi, 1); });
+        renderTrackingPreview();
+        showToast('✓ Column deleted');
+      } else {
+        extraCols.splice(exi, 1);
+        flights.forEach(f => { if(f.extras) f.extras.splice(exi, 1); });
+        renderPreview();
+        showToast('✓ Column deleted');
+      }
+    } else {
+      showToast('Cannot delete a base column');
+    }
+  }
+});
 document.getElementById('ctxInsAbove').addEventListener('click',()=>{
   if (ctxModule === 'tracking') {
     if (ctxRow >= 0) {
@@ -1018,8 +1038,22 @@ document.querySelector('#tracking-table thead')?.addEventListener('click',e=>{
 });
 
 document.getElementById('tracking-add-row').addEventListener('click',()=>{
-  trackingRows.push({timestamp:'',date:'',utc:'',callsign:'',position:'',altitude:'',speed:'',direction:''});
+  trackingRows.push({timestamp:'',date:'',utc:'',callsign:'',position:'',altitude:'',speed:'',direction:'',extras:Array(trackingExtraCols.length).fill('')});
   renderTrackingPreview(); showToast('✓ Blank row added');
+});
+
+document.getElementById('tracking-add-col')?.addEventListener('click',()=>{
+  const lbl = prompt('Column name:', 'NOTES');
+  if (lbl) {
+    const cleanLbl = lbl.trim().toUpperCase();
+    trackingExtraCols.push({label: cleanLbl});
+    trackingRows.forEach(r => {
+      r.extras = r.extras || [];
+      r.extras.push('');
+    });
+    renderTrackingPreview();
+    showToast(`✓ Column "${cleanLbl}" added`);
+  }
 });
 
 document.getElementById('tracking-filterText').addEventListener('input',e=>{ trackingFilter=e.target.value; renderTrackingPreview(); });
