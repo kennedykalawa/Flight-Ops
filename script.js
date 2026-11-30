@@ -417,12 +417,92 @@ function openContextMenu(e, moduleName, td, rowIdx) {
 document.addEventListener('click',()=>document.getElementById('ctxMenu').classList.remove('show'));
 document.addEventListener('keydown',e=>{ if(e.key==='Escape')document.getElementById('ctxMenu').classList.remove('show'); });
 document.getElementById('ctxCopy').addEventListener('click',()=>{ if(ctxTd){const v=ctxTd.textContent;navigator.clipboard?.writeText(v).catch(()=>{});showToast('✓ Cell copied: '+v);} });
-document.getElementById('ctxCopyRow').addEventListener('click',()=>{ if(ctxRow>=0){clipRow={...flights[ctxRow]};const text=BASE_FIELDS.map(f=>flights[ctxRow][f]).join('\t');navigator.clipboard?.writeText(text).catch(()=>{});showToast('✓ Row copied');} });
-document.getElementById('ctxCopyCol').addEventListener('click',()=>{ if(ctxTd){const field=ctxTd.getAttribute('data-field');const vals=flights.map(f=>field.startsWith('extra_')?f.extras[parseInt(field.split('_')[1])]||'':f[field]||'');navigator.clipboard?.writeText(vals.join('\n')).catch(()=>{});showToast('✓ Column copied');} });
+document.getElementById('ctxCopyRow').addEventListener('click',()=>{
+  if (ctxRow >= 0) {
+    if (ctxModule === 'tracking') {
+      const r = trackingRows[ctxRow];
+      clipRow = { ...r, _module: 'tracking' };
+      const vals = TRACKING_FIELDS.map(f => r[f] || '').concat(r.extras || []);
+      navigator.clipboard?.writeText(vals.join('\t')).catch(()=>{});
+      showToast('✓ Tracking row copied');
+    } else {
+      clipRow = { ...flights[ctxRow], _module: 'rpl' };
+      const text = BASE_FIELDS.map(f => flights[ctxRow][f]).join('\t');
+      navigator.clipboard?.writeText(text).catch(()=>{});
+      showToast('✓ Row copied');
+    }
+  }
+});
+document.getElementById('ctxCopyCol').addEventListener('click',()=>{
+  if (ctxTd) {
+    const field = ctxTd.getAttribute('data-field');
+    if (ctxModule === 'tracking') {
+      const vals = trackingRows.map(r => field.startsWith('extra_') ? (r.extras ? r.extras[parseInt(field.split('_')[1])] || '' : '') : (r[field] || ''));
+      navigator.clipboard?.writeText(vals.join('\n')).catch(()=>{});
+      showToast('✓ Column copied');
+    } else {
+      const vals = flights.map(f => field.startsWith('extra_') ? f.extras[parseInt(field.split('_')[1])] || '' : f[field] || '');
+      navigator.clipboard?.writeText(vals.join('\n')).catch(()=>{});
+      showToast('✓ Column copied');
+    }
+  }
+});
 document.getElementById('ctxPaste').addEventListener('click',()=>{ if(ctxTd){navigator.clipboard?.readText().then(text=>{ const td=ctxTd;const startOi=+td.getAttribute('data-oi'),startField=td.getAttribute('data-field'),sc=BASE_FIELDS.indexOf(startField);const rows=text.split(/\r?\n/).map(l=>l.split('\t'));rows.forEach((row,rOff)=>{const ti=startOi+rOff;if(ti>=flights.length)return;row.forEach((val,cOff)=>{const tc=sc+cOff;if(tc>=BASE_FIELDS.length)return;const fld=BASE_FIELDS[tc];let cleanVal=val.trim();if(fld==='reg')cleanVal=formatReg(cleanVal)||cleanVal;if(['dep','dest','altn'].includes(fld))cleanVal=toIcao(cleanVal);flights[ti][fld]=cleanVal;});});renderPreview();showToast('✓ Pasted'); }).catch(()=>showToast('Clipboard access denied')); } });
 document.getElementById('ctxPasteRow').addEventListener('click',()=>{ if(clipRow&&ctxRow>=0){flights.splice(ctxRow+1,0,{...clipRow});updateStats();renderPreview();showToast('✓ Row pasted below');}else showToast('Copy a row first'); });
-document.getElementById('ctxFillCol').addEventListener('click',()=>{ if(ctxTd){const field=ctxTd.getAttribute('data-field'),val=ctxTd.textContent.trim();flights.forEach((f,i)=>{if(field.startsWith('extra_')){const exi=parseInt(field.split('_')[1]);f.extras=f.extras||[];f.extras[exi]=val;}else{f[field]=val;}});renderPreview();showToast('✓ Column filled with: '+val);} });
-document.getElementById('ctxClearCell').addEventListener('click',()=>{ if(ctxTd&&ctxRow>=0){const field=ctxTd.getAttribute('data-field');if(field.startsWith('extra_')){const exi=parseInt(field.split('_')[1]);flights[ctxRow].extras[exi]='';}else{flights[ctxRow][field]='';}renderPreview();showToast('✓ Cell cleared');} });
+document.getElementById('ctxFillCol').addEventListener('click',()=>{
+  if (ctxTd) {
+    const field = ctxTd.getAttribute('data-field'), val = ctxTd.textContent.trim();
+    if (ctxModule === 'tracking') {
+      trackingRows.forEach(r => {
+        if (field.startsWith('extra_')) {
+          const exi = parseInt(field.split('_')[1]);
+          r.extras = r.extras || [];
+          r.extras[exi] = val;
+        } else {
+          r[field] = val;
+        }
+      });
+      renderTrackingPreview();
+      showToast('✓ Column filled with: ' + val);
+    } else {
+      flights.forEach(f => {
+        if (field.startsWith('extra_')) {
+          const exi = parseInt(field.split('_')[1]);
+          f.extras = f.extras || [];
+          f.extras[exi] = val;
+        } else {
+          f[field] = val;
+        }
+      });
+      renderPreview();
+      showToast('✓ Column filled with: ' + val);
+    }
+  }
+});
+document.getElementById('ctxClearCell').addEventListener('click',()=>{
+  if (ctxTd && ctxRow >= 0) {
+    const field = ctxTd.getAttribute('data-field');
+    if (ctxModule === 'tracking') {
+      if (field.startsWith('extra_')) {
+        const exi = parseInt(field.split('_')[1]);
+        if (trackingRows[ctxRow].extras) trackingRows[ctxRow].extras[exi] = '';
+      } else {
+        trackingRows[ctxRow][field] = '';
+      }
+      renderTrackingPreview();
+      showToast('✓ Cell cleared');
+    } else {
+      if (field.startsWith('extra_')) {
+        const exi = parseInt(field.split('_')[1]);
+        flights[ctxRow].extras[exi] = '';
+      } else {
+        flights[ctxRow][field] = '';
+      }
+      renderPreview();
+      showToast('✓ Cell cleared');
+    }
+  }
+});
 document.getElementById('ctxDelRow').addEventListener('click',()=>{
   if (ctxModule === 'tracking') {
     if (ctxRow >= 0 && trackingRows.length > 1) {
