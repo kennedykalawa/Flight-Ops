@@ -447,8 +447,99 @@ document.getElementById('ctxCopyCol').addEventListener('click',()=>{
     }
   }
 });
-document.getElementById('ctxPaste').addEventListener('click',()=>{ if(ctxTd){navigator.clipboard?.readText().then(text=>{ const td=ctxTd;const startOi=+td.getAttribute('data-oi'),startField=td.getAttribute('data-field'),sc=BASE_FIELDS.indexOf(startField);const rows=text.split(/\r?\n/).map(l=>l.split('\t'));rows.forEach((row,rOff)=>{const ti=startOi+rOff;if(ti>=flights.length)return;row.forEach((val,cOff)=>{const tc=sc+cOff;if(tc>=BASE_FIELDS.length)return;const fld=BASE_FIELDS[tc];let cleanVal=val.trim();if(fld==='reg')cleanVal=formatReg(cleanVal)||cleanVal;if(['dep','dest','altn'].includes(fld))cleanVal=toIcao(cleanVal);flights[ti][fld]=cleanVal;});});renderPreview();showToast('✓ Pasted'); }).catch(()=>showToast('Clipboard access denied')); } });
-document.getElementById('ctxPasteRow').addEventListener('click',()=>{ if(clipRow&&ctxRow>=0){flights.splice(ctxRow+1,0,{...clipRow});updateStats();renderPreview();showToast('✓ Row pasted below');}else showToast('Copy a row first'); });
+document.getElementById('ctxPaste').addEventListener('click',()=>{
+  if (ctxTd) {
+    navigator.clipboard?.readText().then(text=>{
+      const td = ctxTd;
+      const rows = text.split(/\r?\n/).map(l=>l.split('\t'));
+      if (ctxModule === 'tracking') {
+        const allTrackingKeys = [...TRACKING_FIELDS, ...trackingExtraCols.map((_, idx)=>'extra_'+idx)];
+        const startIdx = +td.getAttribute('data-i');
+        const startField = td.getAttribute('data-field');
+        const sc = allTrackingKeys.indexOf(startField);
+        rows.forEach((row, rOff)=>{
+          const ti = startIdx + rOff;
+          if (ti >= trackingRows.length) return;
+          row.forEach((val, cOff)=>{
+            const tc = sc + cOff;
+            if (tc < 0 || tc >= allTrackingKeys.length) return;
+            const fld = allTrackingKeys[tc];
+            const cleanVal = val.trim();
+            if (fld.startsWith('extra_')) {
+              const exi = parseInt(fld.split('_')[1]);
+              trackingRows[ti].extras = trackingRows[ti].extras || [];
+              trackingRows[ti].extras[exi] = cleanVal;
+            } else {
+              trackingRows[ti][fld] = cleanVal;
+            }
+          });
+        });
+        renderTrackingPreview();
+        showToast('✓ Pasted');
+      } else {
+        const startOi = +td.getAttribute('data-oi');
+        const startField = td.getAttribute('data-field');
+        const sc = BASE_FIELDS.indexOf(startField);
+        rows.forEach((row, rOff)=>{
+          const ti = startOi + rOff;
+          if (ti >= flights.length) return;
+          row.forEach((val, cOff)=>{
+            const tc = sc + cOff;
+            if (tc >= BASE_FIELDS.length) return;
+            const fld = BASE_FIELDS[tc];
+            let cleanVal = val.trim();
+            if (fld==='reg') cleanVal = formatReg(cleanVal)||cleanVal;
+            if (['dep','dest','altn'].includes(fld)) cleanVal = toIcao(cleanVal);
+            flights[ti][fld] = cleanVal;
+          });
+        });
+        renderPreview();
+        showToast('✓ Pasted');
+      }
+    }).catch(()=>showToast('Clipboard access denied'));
+  }
+});
+document.getElementById('ctxPasteRow').addEventListener('click',()=>{
+  if (clipRow && ctxRow >= 0) {
+    if (ctxModule === 'tracking') {
+      const newRow = {
+        timestamp: clipRow.timestamp || '',
+        date: clipRow.date || '',
+        utc: clipRow.utc || '',
+        callsign: clipRow.callsign || clipRow.callSign || '',
+        position: clipRow.position || '',
+        altitude: clipRow.altitude || '',
+        speed: clipRow.speed || '',
+        direction: clipRow.direction || '',
+        extras: clipRow.extras ? [...clipRow.extras] : Array(trackingExtraCols.length).fill('')
+      };
+      trackingRows.splice(ctxRow + 1, 0, newRow);
+      renderTrackingPreview();
+      showToast('✓ Row pasted below');
+    } else {
+      const newFlight = {
+        callSign: clipRow.callSign || clipRow.callsign || '',
+        reg: clipRow.reg || '',
+        type: clipRow.type || '',
+        dep: clipRow.dep || '',
+        dest: clipRow.dest || '',
+        altn: clipRow.altn || '',
+        eobt: clipRow.eobt || '',
+        qbd: clipRow.qbd || '0400',
+        rvsm: clipRow.rvsm || '-',
+        tcas: clipRow.tcas || 'EQPD',
+        captain: clipRow.captain || '',
+        extras: clipRow.extras ? [...clipRow.extras] : []
+      };
+      flights.splice(ctxRow + 1, 0, newFlight);
+      updateStats();
+      renderPreview();
+      showToast('✓ Row pasted below');
+    }
+  } else {
+    showToast('Copy a row first');
+  }
+});
 document.getElementById('ctxFillCol').addEventListener('click',()=>{
   if (ctxTd) {
     const field = ctxTd.getAttribute('data-field'), val = ctxTd.textContent.trim();
