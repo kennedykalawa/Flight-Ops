@@ -667,8 +667,32 @@ document.getElementById('ctxInsBelow').addEventListener('click',()=>{
     }
   }
 });
-document.getElementById('ctxInsSpacer').addEventListener('click',()=>{ if(ctxRow>=0){spacers.add(ctxRow);renderPreview();showToast('✓ Spacer inserted');} });
-document.getElementById('ctxRemSpacer').addEventListener('click',()=>{ if(ctxRow>=0){spacers.delete(ctxRow);renderPreview();showToast('✓ Spacer removed');} });
+document.getElementById('ctxInsSpacer').addEventListener('click',()=>{
+  if(ctxRow>=0){
+    if (ctxModule === 'tracking') {
+      trackingSpacers.add(ctxRow);
+      renderTrackingPreview();
+      showToast('✓ Spacer inserted');
+    } else {
+      spacers.add(ctxRow);
+      renderPreview();
+      showToast('✓ Spacer inserted');
+    }
+  }
+});
+document.getElementById('ctxRemSpacer').addEventListener('click',()=>{
+  if(ctxRow>=0){
+    if (ctxModule === 'tracking') {
+      trackingSpacers.delete(ctxRow);
+      renderTrackingPreview();
+      showToast('✓ Spacer removed');
+    } else {
+      spacers.delete(ctxRow);
+      renderPreview();
+      showToast('✓ Spacer removed');
+    }
+  }
+});
 
 document.getElementById('btnSort').addEventListener('click',()=>{ defaultSort();renderPreview();showToast('✓ Re-sorted by Registration'); });
 document.getElementById('btnAddRow').addEventListener('click',()=>{ flights.push({callSign:'',reg:'',type:'',dep:'',dest:'',altn:'',eobt:'',qbd:'0400',rvsm:'-',tcas:'EQPD',captain:'',extras:[]});updateStats();renderPreview();showToast('✓ Blank row added'); });
