@@ -1419,7 +1419,7 @@ function showExcelPreview(excelData) {
     excelData.aoa.forEach((row, rIdx) => {
       const isEmptyRow = (rIdx > 2) && row.every(c => c === '' || c === undefined || c === null);
       if (isEmptyRow) {
-        html += `<tr class="excel-sep-row"><td colspan="${row.length}" style="height:12px;background:#f9f9f9;border-left:none;border-right:none;">&nbsp;</td></tr>`;
+        html += `<tr class="excel-sep-row"><td colspan="${row.length}" style="height:10px;background:#f1f5f9;border-left:none;border-right:none;text-align:center;font-size:7px;color:#94a3b8;letter-spacing:1.5px;">&bull; &bull; &bull;</td></tr>`;
       } else {
         html += '<tr>';
         row.forEach(cell => {
