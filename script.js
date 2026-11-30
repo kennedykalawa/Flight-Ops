@@ -907,6 +907,7 @@ function processTrackingFile(raw, filename) {
       altitude  : headerIdx>=0 ? (cols[colMap.altitude]||'') : (cols[4]||''),
       speed     : headerIdx>=0 ? (cols[colMap.speed]||'')    : (cols[5]||''),
       direction : headerIdx>=0 ? (cols[colMap.direction]||'') : (cols[6]||''),
+      extras    : Array(trackingExtraCols.length).fill('')
     });
   }
   return rows;
@@ -925,6 +926,7 @@ function loadTrackingFiles(files) {
   const supported = files.filter(f=>{ const ext=f.name.split('.').pop().toLowerCase(); return ['csv','xlsx','xls'].includes(ext); });
   if (!supported.length) { showToast('No supported files found (CSV, XLSX)'); return; }
   trackingRows=[];
+  trackingSpacers=new Set();
   let done=0;
   supported.forEach(file=>{
     const ext=file.name.split('.').pop().toLowerCase();
@@ -965,6 +967,10 @@ function clearTracking() {
   trackingRows=[];
   trackingExtraCols=[];
   trackingSpacers=new Set();
+  const theadTr = document.querySelector('#tracking-table thead tr');
+  if (theadTr) {
+    theadTr.innerHTML = TRACKING_HEADERS.map(h => `<th>${h}<span class="sort-icon"></span></th>`).join('');
+  }
   document.getElementById('tracking-file-info').style.display='none';
   document.getElementById('tracking-actions').style.display='none';
   document.getElementById('tracking-filterBar').style.display='none';
