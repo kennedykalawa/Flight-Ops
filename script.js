@@ -744,6 +744,7 @@ function renderTrackingPreview() {
   filtered.forEach((r,i)=>{
     const tr=document.createElement('tr');
     tr.className='dr';
+    tr.setAttribute('draggable','true');
     TRACKING_FIELDS.forEach(field=>{
       const td=document.createElement('td');
       td.contentEditable='true';
@@ -763,11 +764,26 @@ function renderTrackingPreview() {
   document.getElementById('tracking-emptyState').style.display='none';
   document.getElementById('tracking-preview-container').style.display='block';
   document.getElementById('tracking-row-count').textContent=`${filtered.length} RECORDS`;
+  attachTrackingRowEvents();
   refreshIcons();
   updateTrackingPageHint();
 }
 
+function attachTrackingRowEvents() {
+  const tbl=document.getElementById('tracking-table'); if(!tbl) return;
+  tbl.querySelectorAll('tr.dr').forEach(tr=>{
+    tr.addEventListener('dragstart',e=>{ const td=tr.querySelector('td[data-i]'); if(!td)return; dragSrc=+td.getAttribute('data-i'); e.dataTransfer.effectAllowed='move'; setTimeout(()=>tr.style.opacity='0.4',0); });
+    tr.addEventListener('dragend',()=>{ tr.style.opacity='1'; tbl.querySelectorAll('tr').forEach(r=>r.classList.remove('drag-over-row')); });
+    tr.addEventListener('dragover',e=>{ e.preventDefault(); tbl.querySelectorAll('tr').forEach(r=>r.classList.remove('drag-over-row')); tr.classList.add('drag-over-row'); });
+    tr.addEventListener('drop',e=>{ e.preventDefault(); const targetTd=tr.querySelector('td[data-i]'); const ti=targetTd?+targetTd.getAttribute('data-i'):-1; if(dragSrc>=0&&ti>=0&&dragSrc!==ti){const src=trackingRows.splice(dragSrc,1)[0];const ni=ti>dragSrc?ti-1:ti;trackingRows.splice(ni,0,src);trackingSpacers=new Set();renderTrackingPreview();showToast('✓ Row moved');} tbl.querySelectorAll('tr').forEach(r=>r.classList.remove('drag-over-row')); });
+  });
+}
+
 // Delegated table events
+document.getElementById('tracking-table')?.addEventListener('contextmenu',e=>{
+  const td=e.target.closest('td[data-i]'); if(!td)return;
+  openContextMenu(e,'tracking',td,+td.getAttribute('data-i'));
+});
 document.querySelector('#tracking-table tbody')?.addEventListener('input',e=>{
   const td=e.target; if(!td.hasAttribute('data-i'))return;
   const idx=+td.getAttribute('data-i'),field=td.getAttribute('data-field');
