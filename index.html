@@ -213,6 +213,24 @@
               ><input type="date" id="tracking-report-date" />
             </div>
             <div class="field">
+              <label>UTC Time Interval</label>
+              <div class="page-target-wrap">
+                <select id="tracking-utc-interval">
+                  <option value="15" selected>15 Minutes (Standard)</option>
+                  <option value="5">5 Minutes</option>
+                  <option value="10">10 Minutes</option>
+                  <option value="20">20 Minutes</option>
+                  <option value="30">30 Minutes</option>
+                  <option value="60">60 Minutes (1 Hour)</option>
+                  <option value="custom">Custom Minutes...</option>
+                  <option value="0">All Records (No Interval)</option>
+                </select>
+              </div>
+              <span class="field-hint" id="tracking-interval-hint"
+                >Keeps 1 record every 15 min UTC per callsign</span
+              >
+            </div>
+            <div class="field">
               <label>PDF Page Target</label>
               <div class="page-target-wrap">
                 <select id="tracking-page-target">
