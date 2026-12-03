@@ -225,6 +225,16 @@
                   <option value="custom">Custom Minutes...</option>
                   <option value="0">All Records (No Interval)</option>
                 </select>
+                <input
+                  type="number"
+                  id="tracking-custom-interval"
+                  min="1"
+                  max="720"
+                  value="15"
+                  placeholder="Min"
+                  style="display: none"
+                  title="Enter custom UTC interval in minutes"
+                />
               </div>
               <span class="field-hint" id="tracking-interval-hint"
                 >Keeps 1 record every 15 min UTC per callsign</span
