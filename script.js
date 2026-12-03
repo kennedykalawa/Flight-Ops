@@ -1354,6 +1354,64 @@ document.getElementById('tracking-filterText').addEventListener('input',e=>{ tra
 document.getElementById('tracking-filterCol').addEventListener('change',e=>{ trackingFilterCol=e.target.value; renderTrackingPreview(); });
 document.getElementById('tracking-btnClearFilter').addEventListener('click',()=>{ trackingFilter=''; trackingFilterCol=''; document.getElementById('tracking-filterText').value=''; document.getElementById('tracking-filterCol').value=''; renderTrackingPreview(); });
 
+function getSelectedTrackingUtcInterval() {
+  const sel = document.getElementById('tracking-utc-interval');
+  if (!sel) return 15;
+  const val = sel.value;
+  if (val === 'custom') {
+    const cust = parseInt(document.getElementById('tracking-custom-interval')?.value, 10);
+    return (cust && cust > 0) ? cust : 15;
+  }
+  const n = parseInt(val, 10);
+  return isNaN(n) ? 15 : Math.max(0, n);
+}
+
+function updateTrackingIntervalHint() {
+  const hintEl = document.getElementById('tracking-interval-hint');
+  if (!hintEl) return;
+  const mins = trackingUtcIntervalMins;
+  if (mins <= 0) {
+    hintEl.textContent = trackingRawRows.length
+      ? `Showing all ${trackingRawRows.length} raw records (no UTC filter)`
+      : 'Showing all records (no UTC interval filter)';
+    return;
+  }
+  if (!trackingRawRows.length) {
+    hintEl.textContent = `Keeps 1 record every ${mins} min UTC per callsign`;
+    return;
+  }
+  hintEl.textContent = `${trackingRows.length} of ${trackingRawRows.length} raw records (${mins} min UTC step)`;
+}
+
+const trackingUtcIntervalEl = document.getElementById('tracking-utc-interval');
+const trackingCustomIntervalEl = document.getElementById('tracking-custom-interval');
+function handleTrackingIntervalChange() {
+  trackingUtcIntervalMins = getSelectedTrackingUtcInterval();
+  if (trackingRawRows.length) {
+    applyTrackingIntervalFilter(true);
+    const label = trackingUtcIntervalMins > 0 ? `${trackingUtcIntervalMins} min UTC interval` : 'All records';
+    showToast(`✓ Updated to ${label} (${trackingRows.length} records)`);
+  }
+  updateTrackingIntervalHint();
+}
+if (trackingUtcIntervalEl) {
+  trackingUtcIntervalEl.addEventListener('change', () => {
+    if (trackingUtcIntervalEl.value === 'custom') {
+      if (trackingCustomIntervalEl) {
+        trackingCustomIntervalEl.style.display = 'block';
+        trackingCustomIntervalEl.focus();
+      }
+    } else if (trackingCustomIntervalEl) {
+      trackingCustomIntervalEl.style.display = 'none';
+    }
+    handleTrackingIntervalChange();
+  });
+}
+if (trackingCustomIntervalEl) {
+  trackingCustomIntervalEl.addEventListener('input', handleTrackingIntervalChange);
+  trackingCustomIntervalEl.addEventListener('change', handleTrackingIntervalChange);
+}
+
 function getSelectedTrackingTargetPages() {
   const sel=document.getElementById('tracking-page-target');
   if(!sel) return 5;
