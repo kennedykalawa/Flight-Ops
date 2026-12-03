@@ -899,6 +899,26 @@ function parseDateStringToUtcMidnight(dateStr) {
   return null;
 }
 
+function parseTimeStringToSeconds(utcStr) {
+  if (!utcStr) return null;
+  const s = String(utcStr).trim().toUpperCase().replace(/Z$/, '');
+  let m = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (m) {
+    const hh = parseInt(m[1], 10), mm = parseInt(m[2], 10), ss = m[3] ? parseInt(m[3], 10) : 0;
+    if (hh >= 0 && hh < 24 && mm >= 0 && mm < 60 && ss >= 0 && ss < 60) {
+      return hh * 3600 + mm * 60 + ss;
+    }
+  }
+  m = s.match(/^(\d{2})(\d{2})(\d{2})?$/);
+  if (m) {
+    const hh = parseInt(m[1], 10), mm = parseInt(m[2], 10), ss = m[3] ? parseInt(m[3], 10) : 0;
+    if (hh >= 0 && hh < 24 && mm >= 0 && mm < 60 && ss >= 0 && ss < 60) {
+      return hh * 3600 + mm * 60 + ss;
+    }
+  }
+  return null;
+}
+
 // Process raw rows
 function processTrackingFile(raw, filename) {
   const rows = [];
