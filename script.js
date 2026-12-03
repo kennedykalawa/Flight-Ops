@@ -1124,13 +1124,22 @@ function finishTrackingLoad(files) {
 }
 
 function clearTracking() {
+  trackingRawRows=[];
   trackingRows=[];
   trackingExtraCols=[];
   trackingSpacers=new Set();
+  trackingSortCol=null;
+  trackingSortDir='asc';
+  trackingFilter='';
+  trackingFilterCol='';
   const theadTr = document.querySelector('#tracking-table thead tr');
   if (theadTr) {
     theadTr.innerHTML = TRACKING_HEADERS.map(h => `<th>${h}<span class="sort-icon"></span></th>`).join('');
   }
+  const fText = document.getElementById('tracking-filterText');
+  const fCol = document.getElementById('tracking-filterCol');
+  if (fText) fText.value = '';
+  if (fCol) fCol.value = '';
   document.getElementById('tracking-file-info').style.display='none';
   document.getElementById('tracking-actions').style.display='none';
   document.getElementById('tracking-filterBar').style.display='none';
