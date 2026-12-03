@@ -1196,6 +1196,10 @@ function getFilteredTracking() {
 
 function renderTrackingPreview() {
   if (!trackingRows.length) return;
+  const logoEl = document.getElementById('tracking-doc-logo');
+  if (logoEl && logoEl.src !== LOGO_SRC) logoEl.src = LOGO_SRC;
+  const titleEl = document.getElementById('tracking-doc-title');
+  if (titleEl) titleEl.textContent = buildTrackingTitle();
   const filtered=getFilteredTracking();
   const allHeaders = TRACKING_HEADERS.concat(trackingExtraCols.map(c => c.label));
   const theadTr = document.querySelector('#tracking-table thead tr');
