@@ -1081,6 +1081,21 @@ function filterTrackingRowsByUtcInterval(rawRows, intervalMinutes, keepLastPoint
   return result;
 }
 
+function applyTrackingIntervalFilter(reRender = true) {
+  if (!trackingRawRows.length) return;
+  trackingRows = filterTrackingRowsByUtcInterval(
+    trackingRawRows,
+    trackingUtcIntervalMins,
+    trackingKeepLastPoint
+  );
+  trackingSpacers = new Set();
+  trackingSortCol = null;
+  trackingSortDir = 'asc';
+  if (reRender) {
+    renderTrackingPreview();
+  }
+}
+
 function defaultTrackingSort() {
   trackingRows.sort(compareTrackingRowsChrono);
   trackingSortCol=null;
