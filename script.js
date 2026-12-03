@@ -946,6 +946,7 @@ function processTrackingFile(raw, filename) {
   if (!raw || !raw.length) return rows;
   const ALIASES = {
     timestamp:['TIMESTAMP','TS','TIME_UNIX','UNIX'],
+    date:['DATE','DAY'],
     utc:['UTC','DATETIME','DATE_UTC','DATE/TIME','TIME'],
     callsign:['CALLSIGN','CALL SIGN','CALL','FLIGHT'],
     position:['POSITION','POS','LAT_LNG','COORDINATES'],
@@ -968,8 +969,11 @@ function processTrackingFile(raw, filename) {
     const cols=raw[i].map(c=>String(c??'').trim());
     if (cols.every(c=>!c)) continue;
     const utcRaw = headerIdx>=0 ? (cols[colMap.utc]||'') : (cols[1]||'');
-    const {date,utc} = parseUTC(utcRaw);
-    rows.push({
+    const explicitDate = (headerIdx>=0 && colMap.date!==undefined) ? (cols[colMap.date]||'') : '';
+    const parsedUtc = parseUTC(utcRaw);
+    const date = explicitDate || parsedUtc.date;
+    const utc = parsedUtc.utc || (explicitDate ? utcRaw : '');
+    const rowObj = {
       timestamp : headerIdx>=0 ? (cols[colMap.timestamp]||cols[0]||'') : (cols[0]||''),
       date,
       utc,
@@ -979,7 +983,9 @@ function processTrackingFile(raw, filename) {
       speed     : headerIdx>=0 ? (cols[colMap.speed]||'')    : (cols[5]||''),
       direction : headerIdx>=0 ? (cols[colMap.direction]||'') : (cols[6]||''),
       extras    : Array(trackingExtraCols.length).fill('')
-    });
+    };
+    rowObj._utcSec = getTrackingRowUtcSeconds(rowObj);
+    rows.push(rowObj);
   }
   return rows;
 }
