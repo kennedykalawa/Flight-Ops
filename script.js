@@ -1561,7 +1561,7 @@ function buildTrackingTitle() {
 
 function calculateTrackingPdfLayout(totalItems, targetPages) {
   if (targetPages === 'all' || targetPages === 'auto') {
-    return { fontSize: 6.0, headFontSize: 6.2, cellPadding: 0.8, minCellHeight: 3.5, spacerHeight: 3.5, topMargin: 10, bottomMargin: 12 };
+    return { fontSize: 6.0, headFontSize: 6.2, cellPadding: 0.8, minCellHeight: 3.5, spacerHeight: 3.8, topMargin: 10, bottomMargin: 12 };
   }
   const p = Math.max(1, parseInt(targetPages, 10) || 5);
   const totalAvailHeight = (p === 1 ? 165 : 165 + (p - 1) * 188) - (p * 5);
@@ -1571,20 +1571,20 @@ function calculateTrackingPdfLayout(totalItems, targetPages) {
   let headFontSize = 6.2;
   let cellPadding = 0.8;
   let minCellHeight = 3.5;
-  let spacerHeight = 3.5;
+  let spacerHeight = 3.8;
 
   if (hRow >= 3.8) {
-    fontSize = 6.2; headFontSize = 6.4; cellPadding = 0.85; minCellHeight = 3.5; spacerHeight = 3.5;
+    fontSize = 6.2; headFontSize = 6.4; cellPadding = 0.85; minCellHeight = 3.5; spacerHeight = 3.8;
   } else if (hRow >= 3.2) {
-    fontSize = 6.0; headFontSize = 6.2; cellPadding = 0.70; minCellHeight = 3.0; spacerHeight = 3.0;
+    fontSize = 6.0; headFontSize = 6.2; cellPadding = 0.70; minCellHeight = 3.0; spacerHeight = 3.5;
   } else if (hRow >= 2.6) {
-    fontSize = 5.5; headFontSize = 5.8; cellPadding = 0.50; minCellHeight = 2.6; spacerHeight = 2.5;
+    fontSize = 5.5; headFontSize = 5.8; cellPadding = 0.50; minCellHeight = 2.6; spacerHeight = 3.0;
   } else if (hRow >= 2.1) {
-    fontSize = 5.0; headFontSize = 5.3; cellPadding = 0.35; minCellHeight = 2.1; spacerHeight = 2.0;
+    fontSize = 5.0; headFontSize = 5.3; cellPadding = 0.35; minCellHeight = 2.1; spacerHeight = 2.8;
   } else if (hRow >= 1.7) {
-    fontSize = 4.5; headFontSize = 4.8; cellPadding = 0.24; minCellHeight = 1.7; spacerHeight = 1.6;
+    fontSize = 4.5; headFontSize = 4.8; cellPadding = 0.24; minCellHeight = 1.7; spacerHeight = 2.6;
   } else {
-    fontSize = 4.0; headFontSize = 4.3; cellPadding = 0.15; minCellHeight = 1.4; spacerHeight = 1.3;
+    fontSize = 4.0; headFontSize = 4.3; cellPadding = 0.15; minCellHeight = 1.4; spacerHeight = 2.4;
   }
 
   return { fontSize, headFontSize, cellPadding, minCellHeight, spacerHeight, topMargin: 8, bottomMargin: 10, targetP: p };
@@ -1599,18 +1599,18 @@ function buildTrackingPdf() {
   const fullTitle=buildTrackingTitle();
   const allHeaders = TRACKING_HEADERS.concat(trackingExtraCols.map(c => c.label));
   const totalCols = allHeaders.length;
-  const isGroupedByCallsign = (trackingSortCol === null || trackingSortCol === 3);
 
   let spacerCount = 0;
   let prevCs = null;
   for (let i = 0; i < filtered.length; i++) {
-    const cs = (filtered[i].callsign || '').trim().toUpperCase();
-    if (isGroupedByCallsign && prevCs !== null && cs !== prevCs) spacerCount++;
-    if (trackingSpacers.has(filtered[i]._i)) spacerCount++;
+    const cs = normalizeCallsign(filtered[i].callsign);
+    const hasCallsignSep = shouldInsertCallsignSpacer(prevCs, cs);
+    if (hasCallsignSep || trackingSpacers.has(filtered[i]._i)) spacerCount++;
     prevCs = cs;
   }
   const totalItems = filtered.length + spacerCount;
   const layout = calculateTrackingPdfLayout(totalItems, targetPages);
+  const footerIntervalLabel = trackingUtcIntervalMins > 0 ? ` • ${trackingUtcIntervalMins}-Min UTC Interval` : ' • Full UTC Data';
 
   function createPdf(params) {
     const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
@@ -1626,15 +1626,9 @@ function buildTrackingPdf() {
     let prevCallsign = null;
     for (let i = 0; i < filtered.length; i++) {
       const r = filtered[i];
-      const cs = (r.callsign || '').trim().toUpperCase();
-      if (isGroupedByCallsign && prevCallsign !== null && cs !== prevCallsign) {
-        body.push([{
-          content: '',
-          colSpan: totalCols,
-          styles: { fillColor: [255, 255, 255], minCellHeight: params.spacerHeight, cellPadding: 0, lineWidth: 0, lineColor: [255, 255, 255] }
-        }]);
-      }
-      if (trackingSpacers.has(r._i)) {
+      const cs = normalizeCallsign(r.callsign);
+      const hasCallsignSep = shouldInsertCallsignSpacer(prevCallsign, cs);
+      if (hasCallsignSep || trackingSpacers.has(r._i)) {
         body.push([{
           content: '',
           colSpan: totalCols,
@@ -1697,7 +1691,7 @@ function buildTrackingPdf() {
         doc.setFontSize(6.5);
         doc.setTextColor(100,100,100);
         doc.text(`Page ${data.pageNumber}`,W-M,204,{align:'right'});
-        doc.text(`Flight Operations Tracking • Confidential`,M,204);
+        doc.text(`Flight Operations Tracking${footerIntervalLabel} • Confidential`,M,204);
       }
     });
 
@@ -1712,7 +1706,7 @@ function buildTrackingPdf() {
       headFontSize: Math.max(4.0, layout.headFontSize - 0.4),
       cellPadding: Math.max(0.12, layout.cellPadding - 0.12),
       minCellHeight: Math.max(1.3, layout.minCellHeight - 0.3),
-      spacerHeight: Math.max(1.2, layout.spacerHeight - 0.3)
+      spacerHeight: Math.max(2.2, layout.spacerHeight - 0.3)
     };
     doc = createPdf(tight);
   }
