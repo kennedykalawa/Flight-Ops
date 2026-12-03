@@ -1037,7 +1037,7 @@ function compareTrackingRowsChrono(a, b) {
   return (parseFloat(a.timestamp) || 0) - (parseFloat(b.timestamp) || 0);
 }
 
-function filterTrackingRowsByUtcInterval(rawRows, intervalMinutes) {
+function filterTrackingRowsByUtcInterval(rawRows, intervalMinutes, keepLastPoint = false) {
   if (!rawRows || !rawRows.length) return [];
   const sorted = rawRows.slice().sort(compareTrackingRowsChrono);
   const mins = Number(intervalMinutes);
@@ -1055,19 +1055,27 @@ function filterTrackingRowsByUtcInterval(rawRows, intervalMinutes) {
   const result = [];
   groups.forEach(group => {
     let lastKeptSec = null;
+    let lastKeptIdx = -1;
     for (let i = 0; i < group.length; i++) {
       const r = group[i];
       const sec = getTrackingRowUtcSeconds(r);
       if (i === 0) {
         result.push({ ...r, extras: r.extras ? [...r.extras] : [] });
         lastKeptSec = sec;
+        lastKeptIdx = i;
       } else if (sec === null || lastKeptSec === null) {
         result.push({ ...r, extras: r.extras ? [...r.extras] : [] });
         if (sec !== null) lastKeptSec = sec;
+        lastKeptIdx = i;
       } else if (sec - lastKeptSec >= intervalSec) {
         result.push({ ...r, extras: r.extras ? [...r.extras] : [] });
         lastKeptSec = sec;
+        lastKeptIdx = i;
       }
+    }
+    if (keepLastPoint && group.length > 1 && lastKeptIdx !== group.length - 1) {
+      const lastRow = group[group.length - 1];
+      result.push({ ...lastRow, extras: lastRow.extras ? [...lastRow.extras] : [] });
     }
   });
   return result;
