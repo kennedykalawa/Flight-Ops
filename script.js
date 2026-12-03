@@ -1898,4 +1898,6 @@ document.getElementById('excelModalDownload')?.addEventListener('click', () => {
   }
 });
 
+updateTrackingIntervalHint();
+updateTrackingPageHint();
 refreshIcons();
