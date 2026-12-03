@@ -622,6 +622,7 @@ document.getElementById('ctxDelCol').addEventListener('click',()=>{
       if (ctxModule === 'tracking') {
         trackingExtraCols.splice(exi, 1);
         trackingRows.forEach(r => { if(r.extras) r.extras.splice(exi, 1); });
+        trackingRawRows.forEach(r => { if(r.extras) r.extras.splice(exi, 1); });
         renderTrackingPreview();
         showToast('✓ Column deleted');
       } else {
@@ -1088,6 +1089,11 @@ function applyTrackingIntervalFilter(reRender = true) {
     trackingUtcIntervalMins,
     trackingKeepLastPoint
   );
+  trackingRows.forEach(r => {
+    r.extras = r.extras || [];
+    while (r.extras.length < trackingExtraCols.length) r.extras.push('');
+    if (r.extras.length > trackingExtraCols.length) r.extras.length = trackingExtraCols.length;
+  });
   trackingSpacers = new Set();
   trackingSortCol = null;
   trackingSortDir = 'asc';
@@ -1287,6 +1293,10 @@ document.getElementById('tracking-add-col')?.addEventListener('click',()=>{
     const cleanLbl = lbl.trim().toUpperCase();
     trackingExtraCols.push({label: cleanLbl});
     trackingRows.forEach(r => {
+      r.extras = r.extras || [];
+      r.extras.push('');
+    });
+    trackingRawRows.forEach(r => {
       r.extras = r.extras || [];
       r.extras.push('');
     });
