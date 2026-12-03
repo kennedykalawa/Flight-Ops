@@ -850,6 +850,22 @@ function normalizeCallsign(cs) {
   return String(cs || '').trim().toUpperCase();
 }
 
+function shouldInsertCallsignSpacer(prevCs, currCs) {
+  if (!trackingCallsignSpacers) return false;
+  if (prevCs === null) return false;
+  const isGroupedByCallsign = (trackingSortCol === null || trackingSortCol === 3);
+  return isGroupedByCallsign && currCs !== prevCs;
+}
+
+function countTrackingCallsigns(rows) {
+  const set = new Set();
+  (rows || []).forEach(r => {
+    const cs = normalizeCallsign(r.callsign);
+    if (cs) set.add(cs);
+  });
+  return set.size;
+}
+
 document.getElementById('tracking-report-date').value = new Date().toISOString().split('T')[0];
 
 // Parse ISO timestamp to date and UTC time
@@ -1192,12 +1208,12 @@ function renderTrackingPreview() {
 
   const tbody=document.querySelector('#tracking-table tbody');
   tbody.innerHTML='';
-  const isGroupedByCallsign = (trackingSortCol === null || trackingSortCol === 3);
   let prevCallsign = null;
 
   filtered.forEach((r,i)=>{
     const cs = normalizeCallsign(r.callsign);
-    if (isGroupedByCallsign && prevCallsign !== null && cs !== prevCallsign) {
+    const hasCallsignSep = shouldInsertCallsignSpacer(prevCallsign, cs);
+    if (hasCallsignSep) {
       const sepTr = document.createElement('tr');
       sepTr.className = 'sep';
       sepTr.setAttribute('data-sep', 'callsign');
