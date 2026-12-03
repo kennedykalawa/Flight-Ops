@@ -1392,13 +1392,12 @@ document.getElementById('tracking-copy-table')?.addEventListener('click',()=>{
   const filtered=getFilteredTracking();
   if(!filtered.length){showToast('No tracking data to copy.');return;}
   const allHeaders=TRACKING_HEADERS.concat(trackingExtraCols.map(c=>c.label));
-  const isGroupedByCallsign = (trackingSortCol === null || trackingSortCol === 3);
   let tsv=allHeaders.join('\t')+'\n';
   let prevCallsign=null;
   filtered.forEach(r=>{
-    const cs=(r.callsign||'').trim().toUpperCase();
-    if(isGroupedByCallsign&&prevCallsign!==null&&cs!==prevCallsign) tsv+='\n';
-    if(trackingSpacers.has(r._i)) tsv+='\n';
+    const cs=normalizeCallsign(r.callsign);
+    const hasCallsignSep=shouldInsertCallsignSpacer(prevCallsign, cs);
+    if(hasCallsignSep || trackingSpacers.has(r._i)) tsv+='\n';
     const rowVals=TRACKING_FIELDS.map(k=>r[k]||'').concat(trackingExtraCols.map((_,i)=>(r.extras&&r.extras[i]!==undefined)?r.extras[i]:''));
     tsv+=rowVals.join('\t')+'\n';
     prevCallsign=cs;
@@ -1820,15 +1819,20 @@ function showExcelPreview(excelData) {
   if (content && excelData.aoa) {
     let html = '<table class="excel-preview-table">';
     excelData.aoa.forEach((row, rIdx) => {
+      if (rIdx === 0) {
+        const titleText = (row[0] !== undefined && row[0] !== null) ? String(row[0]) : '';
+        html += `<tr><th colspan="${row.length}" style="text-align:center;font-size:13px;padding:8px;">${titleText || '&nbsp;'}</th></tr>`;
+        return;
+      }
       const isEmptyRow = (rIdx > 2) && row.every(c => c === '' || c === undefined || c === null);
       if (isEmptyRow) {
-        html += `<tr class="excel-sep-row"><td colspan="${row.length}" style="height:10px;background:#f1f5f9;border-left:none;border-right:none;text-align:center;font-size:7px;color:#94a3b8;letter-spacing:1.5px;">&bull; &bull; &bull;</td></tr>`;
+        html += `<tr class="excel-sep-row"><td colspan="${row.length}" style="height:14px;background:#f8fafc;border-left:none;border-right:none;text-align:center;font-size:7px;color:#94a3b8;letter-spacing:1.5px;">&nbsp;</td></tr>`;
       } else {
         html += '<tr>';
         row.forEach(cell => {
           const text = (cell !== undefined && cell !== null) ? String(cell) : '';
-          if (rIdx === 0 || rIdx === 2) {
-            html += `<th style="${rIdx===0?'text-align:center;font-size:13px;padding:8px;':''}">${text || '&nbsp;'}</th>`;
+          if (rIdx === 2) {
+            html += `<th>${text || '&nbsp;'}</th>`;
           } else {
             html += `<td>${text || '&nbsp;'}</td>`;
           }
