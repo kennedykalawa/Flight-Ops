@@ -1027,13 +1027,54 @@ function loadTrackingFiles(files) {
   });
 }
 
-function defaultTrackingSort() {
-  trackingRows.sort((a,b)=>{
-    const csa=normalizeCallsign(a.callsign);
-    const csb=normalizeCallsign(b.callsign);
-    if(csa!==csb) return csa.localeCompare(csb);
-    return (parseFloat(a.timestamp)||0)-(parseFloat(b.timestamp)||0);
+function compareTrackingRowsChrono(a, b) {
+  const csa = normalizeCallsign(a.callsign);
+  const csb = normalizeCallsign(b.callsign);
+  if (csa !== csb) return csa.localeCompare(csb);
+  const ta = getTrackingRowUtcSeconds(a);
+  const tb = getTrackingRowUtcSeconds(b);
+  if (ta !== null && tb !== null && ta !== tb) return ta - tb;
+  return (parseFloat(a.timestamp) || 0) - (parseFloat(b.timestamp) || 0);
+}
+
+function filterTrackingRowsByUtcInterval(rawRows, intervalMinutes) {
+  if (!rawRows || !rawRows.length) return [];
+  const sorted = rawRows.slice().sort(compareTrackingRowsChrono);
+  const mins = Number(intervalMinutes);
+  if (!mins || mins <= 0) {
+    return sorted.map(r => ({ ...r, extras: r.extras ? [...r.extras] : [] }));
+  }
+  const intervalSec = mins * 60;
+  const groups = new Map();
+  sorted.forEach(r => {
+    const cs = normalizeCallsign(r.callsign);
+    if (!groups.has(cs)) groups.set(cs, []);
+    groups.get(cs).push(r);
   });
+
+  const result = [];
+  groups.forEach(group => {
+    let lastKeptSec = null;
+    for (let i = 0; i < group.length; i++) {
+      const r = group[i];
+      const sec = getTrackingRowUtcSeconds(r);
+      if (i === 0) {
+        result.push({ ...r, extras: r.extras ? [...r.extras] : [] });
+        lastKeptSec = sec;
+      } else if (sec === null || lastKeptSec === null) {
+        result.push({ ...r, extras: r.extras ? [...r.extras] : [] });
+        if (sec !== null) lastKeptSec = sec;
+      } else if (sec - lastKeptSec >= intervalSec) {
+        result.push({ ...r, extras: r.extras ? [...r.extras] : [] });
+        lastKeptSec = sec;
+      }
+    }
+  });
+  return result;
+}
+
+function defaultTrackingSort() {
+  trackingRows.sort(compareTrackingRowsChrono);
   trackingSortCol=null;
   trackingSortDir='asc';
 }
