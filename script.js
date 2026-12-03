@@ -877,6 +877,28 @@ function parseUTC(isoStr) {
   return {date:s, utc:''};
 }
 
+function parseDateStringToUtcMidnight(dateStr) {
+  if (!dateStr) return null;
+  const s = String(dateStr).trim();
+  const MON_MAP = { JAN:0, FEB:1, MAR:2, APR:3, MAY:4, JUN:5, JUL:6, AUG:7, SEP:8, OCT:9, NOV:10, DEC:11 };
+  let m = s.match(/^(\d{1,2})[\/\-]([A-Za-z]{3})[\/\-](\d{4})$/);
+  if (m) {
+    const mon = MON_MAP[m[2].toUpperCase()];
+    if (mon !== undefined) {
+      return Math.floor(Date.UTC(parseInt(m[3], 10), mon, parseInt(m[1], 10)) / 1000);
+    }
+  }
+  m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  if (m) {
+    return Math.floor(Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10)) / 1000);
+  }
+  m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) {
+    return Math.floor(Date.UTC(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10)) / 1000);
+  }
+  return null;
+}
+
 // Process raw rows
 function processTrackingFile(raw, filename) {
   const rows = [];
