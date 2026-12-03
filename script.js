@@ -1569,6 +1569,16 @@ function buildTrackingTitle() {
   return parts.join(' : ');
 }
 
+['tracking-report-title','tracking-shift-name','tracking-report-date'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el){
+    el.addEventListener('input',()=>{
+      const titleEl=document.getElementById('tracking-doc-title');
+      if(titleEl) titleEl.textContent=buildTrackingTitle();
+    });
+  }
+});
+
 function calculateTrackingPdfLayout(totalItems, targetPages) {
   if (targetPages === 'all' || targetPages === 'auto') {
     return { fontSize: 6.0, headFontSize: 6.2, cellPadding: 0.8, minCellHeight: 3.5, spacerHeight: 3.8, topMargin: 10, bottomMargin: 12 };
