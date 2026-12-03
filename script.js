@@ -1003,6 +1003,7 @@ document.getElementById('tracking-btnClear').addEventListener('click',clearTrack
 function loadTrackingFiles(files) {
   const supported = files.filter(f=>{ const ext=f.name.split('.').pop().toLowerCase(); return ['csv','xlsx','xls'].includes(ext); });
   if (!supported.length) { showToast('No supported files found (CSV, XLSX)'); return; }
+  trackingRawRows=[];
   trackingRows=[];
   trackingSpacers=new Set();
   let done=0;
@@ -1011,7 +1012,7 @@ function loadTrackingFiles(files) {
     if (ext==='csv') {
       Papa.parse(file,{
         header:false, skipEmptyLines:'greedy', dynamicTyping:false,
-        complete: r=>{ trackingRows=trackingRows.concat(processTrackingFile(r.data,file.name)); done++; if(done===supported.length)finishTrackingLoad(supported); },
+        complete: r=>{ trackingRawRows=trackingRawRows.concat(processTrackingFile(r.data,file.name)); done++; if(done===supported.length)finishTrackingLoad(supported); },
         error: ()=>{ done++; if(done===supported.length)finishTrackingLoad(supported); }
       });
     } else {
@@ -1020,7 +1021,7 @@ function loadTrackingFiles(files) {
         const wb=XLSX.read(ev.target.result,{type:'array'});
         const sn=wb.SheetNames[0];
         const raw=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
-        trackingRows=trackingRows.concat(processTrackingFile(raw,file.name));
+        trackingRawRows=trackingRawRows.concat(processTrackingFile(raw,file.name));
         done++; if(done===supported.length)finishTrackingLoad(supported);
       };
       reader.readAsArrayBuffer(file);
@@ -1109,16 +1110,17 @@ function defaultTrackingSort() {
 }
 
 function finishTrackingLoad(files) {
-  if (!trackingRows.length) { showToast('No tracking data found in files.'); return; }
-  defaultTrackingSort();
+  if (!trackingRawRows.length) { showToast('No tracking data found in files.'); return; }
+  applyTrackingIntervalFilter(false);
   document.getElementById('tracking-file-info').style.display='flex';
   document.getElementById('tracking-fiName').textContent=files.length===1?files[0].name:`${files.length} files loaded`;
-  document.getElementById('tracking-fiCount').textContent=`${trackingRows.length} records`;
+  const intervalLabel = trackingUtcIntervalMins > 0 ? `${trackingUtcIntervalMins}m UTC` : 'All UTC';
+  document.getElementById('tracking-fiCount').textContent=`${trackingRows.length} of ${trackingRawRows.length} records (${intervalLabel})`;
   document.getElementById('tracking-actions').style.display='block';
   document.getElementById('tracking-filterBar').style.display='flex';
   document.getElementById('tracking-row-count').textContent=`${trackingRows.length} RECORDS`;
   renderTrackingPreview();
-  showToast(`✓ ${trackingRows.length} tracking records loaded`);
+  showToast(`✓ Loaded ${trackingRawRows.length} raw → ${trackingRows.length} records (${intervalLabel})`);
 }
 
 function clearTracking() {
