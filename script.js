@@ -1508,21 +1508,32 @@ function updateTrackingPageHint() {
   if(!hintEl) return;
   const target=getSelectedTrackingTargetPages();
   const total=trackingRows.length;
-  const filtered=getFilteredTracking().length;
+  const filteredRows=getFilteredTracking();
+  const filtered=filteredRows.length;
+  const stepTag = trackingUtcIntervalMins > 0 ? `${trackingUtcIntervalMins}m UTC` : 'all UTC';
+
+  let spacerCount = 0;
+  let prevCs = null;
+  filteredRows.forEach(r => {
+    const cs = normalizeCallsign(r.callsign);
+    if (shouldInsertCallsignSpacer(prevCs, cs) || trackingSpacers.has(r._i)) spacerCount++;
+    prevCs = cs;
+  });
+  const totalLines = filtered + spacerCount;
 
   if(target==='all'){
-    const estPages=filtered?(filtered<=44?1:1+Math.ceil((filtered-44)/50)):0;
-    hintEl.textContent=total?`All ${filtered} records (~${estPages} pages)`:'All records (natural flow)';
+    const estPages=totalLines?(totalLines<=44?1:1+Math.ceil((totalLines-44)/50)):0;
+    hintEl.textContent=total?`${filtered} records (${stepTag}) + ${spacerCount} spacers (~${estPages} pages)`:'All active records (natural flow)';
     return;
   }
 
   const p=target;
   if(!total){
-    hintEl.textContent=`Target: ${p} page${p>1?'s':''} (auto-fit all records)`;
+    hintEl.textContent=`Target: ${p} page${p>1?'s':''} (${stepTag}, auto-fit)`;
     return;
   }
 
-  hintEl.textContent=`All ${filtered} records fitted into ${p} page${p>1?'s':''} (100% full data)`;
+  hintEl.textContent=`${filtered} records (${stepTag}) fitted into ${p} page${p>1?'s':''}`;
 }
 
 const trackingPageTargetEl=document.getElementById('tracking-page-target');
