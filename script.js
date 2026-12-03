@@ -1139,6 +1139,39 @@ function finishTrackingLoad(files) {
   showToast(`✓ Loaded ${trackingRawRows.length} raw → ${trackingRows.length} records (${intervalLabel})`);
 }
 
+function updateTrackingStats(filteredRows) {
+  const rows = filteredRows || trackingRows;
+  const statsWrap = document.getElementById('tracking-statsWrap');
+  const rawCount = trackingRawRows.length || trackingRows.length;
+  const callsignCount = countTrackingCallsigns(rows);
+  const stepLabel = trackingUtcIntervalMins > 0 ? `${trackingUtcIntervalMins}M` : 'ALL';
+  if (statsWrap) statsWrap.style.display = trackingRows.length ? 'block' : 'none';
+  const elRec = document.getElementById('tsRecords');
+  const elCs = document.getElementById('tsCallsigns');
+  const elRaw = document.getElementById('tsRaw');
+  const elStep = document.getElementById('tsInterval');
+  if (elRec) elRec.textContent = rows.length;
+  if (elCs) elCs.textContent = callsignCount;
+  if (elRaw) elRaw.textContent = rawCount;
+  if (elStep) elStep.textContent = stepLabel;
+
+  const fiCount = document.getElementById('tracking-fiCount');
+  if (fiCount && trackingRawRows.length) {
+    const intervalTag = trackingUtcIntervalMins > 0 ? `${trackingUtcIntervalMins}m UTC` : 'All UTC';
+    fiCount.textContent = `${trackingRows.length} of ${trackingRawRows.length} records (${intervalTag})`;
+  }
+  const rowCountEl = document.getElementById('tracking-row-count');
+  if (rowCountEl) {
+    if (!trackingRows.length) {
+      rowCountEl.textContent = '';
+    } else {
+      const stepTag = trackingUtcIntervalMins > 0 ? `${trackingUtcIntervalMins}m UTC` : 'ALL UTC';
+      rowCountEl.textContent = `${rows.length} RECORDS • ${callsignCount} CALLSIGNS • ${stepTag}`;
+    }
+  }
+  updateTrackingIntervalHint();
+}
+
 function clearTracking() {
   trackingRawRows=[];
   trackingRows=[];
@@ -1157,6 +1190,8 @@ function clearTracking() {
   if (fText) fText.value = '';
   if (fCol) fCol.value = '';
   document.getElementById('tracking-file-info').style.display='none';
+  const statsWrap = document.getElementById('tracking-statsWrap');
+  if (statsWrap) statsWrap.style.display='none';
   document.getElementById('tracking-actions').style.display='none';
   document.getElementById('tracking-filterBar').style.display='none';
   document.getElementById('tracking-emptyState').style.display='flex';
@@ -1164,6 +1199,7 @@ function clearTracking() {
   document.getElementById('tracking-row-count').textContent='';
   document.getElementById('tracking-file-input').value='';
   document.getElementById('tracking-folder-input').value='';
+  updateTrackingStats([]);
   updateTrackingPageHint();
 }
 
@@ -1258,7 +1294,7 @@ function renderTrackingPreview() {
 
   document.getElementById('tracking-emptyState').style.display='none';
   document.getElementById('tracking-preview-container').style.display='block';
-  document.getElementById('tracking-row-count').textContent=`${filtered.length} RECORDS`;
+  updateTrackingStats(filtered);
   attachTrackingRowEvents();
   refreshIcons();
   updateTrackingPageHint();
