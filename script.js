@@ -1412,6 +1412,29 @@ if (trackingCustomIntervalEl) {
   trackingCustomIntervalEl.addEventListener('change', handleTrackingIntervalChange);
 }
 
+const trackingKeepLastEl = document.getElementById('tracking-keep-last');
+if (trackingKeepLastEl) {
+  trackingKeepLastEl.addEventListener('change', () => {
+    trackingKeepLastPoint = !!trackingKeepLastEl.checked;
+    if (trackingRawRows.length) {
+      applyTrackingIntervalFilter(true);
+      showToast(trackingKeepLastPoint ? '✓ Including final UTC point per callsign' : '✓ Strict UTC interval enabled');
+    }
+    updateTrackingIntervalHint();
+  });
+}
+
+const trackingCallsignSpacersEl = document.getElementById('tracking-callsign-spacers');
+if (trackingCallsignSpacersEl) {
+  trackingCallsignSpacersEl.addEventListener('change', () => {
+    trackingCallsignSpacers = !!trackingCallsignSpacersEl.checked;
+    if (trackingRows.length) {
+      renderTrackingPreview();
+      showToast(trackingCallsignSpacers ? '✓ Blank spacer row after every callsign enabled' : '✓ Automatic callsign spacers disabled');
+    }
+  });
+}
+
 function getSelectedTrackingTargetPages() {
   const sel=document.getElementById('tracking-page-target');
   if(!sel) return 5;
