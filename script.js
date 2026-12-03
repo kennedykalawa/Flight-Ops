@@ -1726,20 +1726,20 @@ function buildTrackingExcel() {
     Array(totalCols).fill(''),
     allHeaders
   ];
-  const isGroupedByCallsign = (trackingSortCol === null || trackingSortCol === 3);
+  const rowHeights = [{ hpt: 22 }, { hpt: 10 }, { hpt: 18 }];
   let prevCallsign = null;
 
   for(let i=0;i<filtered.length;i++){
     const r=filtered[i];
-    const cs = (r.callsign || '').trim().toUpperCase();
-    if(isGroupedByCallsign&&prevCallsign!==null&&cs!==prevCallsign){
+    const cs = normalizeCallsign(r.callsign);
+    const hasCallsignSep = shouldInsertCallsignSpacer(prevCallsign, cs);
+    if(hasCallsignSep || trackingSpacers.has(r._i)){
       aoa.push(Array(totalCols).fill(''));
-    }
-    if(trackingSpacers.has(r._i)){
-      aoa.push(Array(totalCols).fill(''));
+      rowHeights.push({ hpt: 14 });
     }
     const rowVals=TRACKING_FIELDS.map(k=>r[k]||'').concat(trackingExtraCols.map((_,idx)=>(r.extras&&r.extras[idx]!==undefined)?r.extras[idx]:''));
     aoa.push(rowVals);
+    rowHeights.push({ hpt: 16 });
     prevCallsign=cs;
   }
 
@@ -1748,6 +1748,7 @@ function buildTrackingExcel() {
   const baseCols=[{wch:14},{wch:14},{wch:12},{wch:12},{wch:24},{wch:10},{wch:8},{wch:10}];
   const extraColWidths=trackingExtraCols.map(()=>({wch:16}));
   ws['!cols']=baseCols.concat(extraColWidths);
+  ws['!rows']=rowHeights;
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Tracking_Report');
   const ds=document.getElementById('tracking-report-date').value||new Date().toISOString().split('T')[0];
   return { aoa, wb, filename: `JMA_TRACKING_${ds}.xlsx`, count: filtered.length, type: 'tracking' };
