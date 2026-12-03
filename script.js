@@ -845,6 +845,10 @@ let trackingSortDir = 'asc';
 const TRACKING_FIELDS  = ['timestamp','date','utc','callsign','position','altitude','speed','direction'];
 const TRACKING_HEADERS = ['Timestamp','DATE','UTC','Callsign','Position','Altitude','Speed','Direction'];
 
+function normalizeCallsign(cs) {
+  return String(cs || '').trim().toUpperCase();
+}
+
 document.getElementById('tracking-report-date').value = new Date().toISOString().split('T')[0];
 
 // Parse ISO timestamp to date and UTC time
@@ -956,8 +960,8 @@ function loadTrackingFiles(files) {
 
 function defaultTrackingSort() {
   trackingRows.sort((a,b)=>{
-    const csa=(a.callsign||'').trim().toUpperCase();
-    const csb=(b.callsign||'').trim().toUpperCase();
+    const csa=normalizeCallsign(a.callsign);
+    const csb=normalizeCallsign(b.callsign);
     if(csa!==csb) return csa.localeCompare(csb);
     return (parseFloat(a.timestamp)||0)-(parseFloat(b.timestamp)||0);
   });
