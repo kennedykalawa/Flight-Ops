@@ -109,6 +109,9 @@ header{background:#161616;border-bottom:1px solid #2A2A2A;padding:0 1.5rem;displ
 .page-target-wrap select{flex:1}
 .page-target-wrap input[type="number"]{width:75px;flex-shrink:0;text-align:center;font-family:'DM Mono', monospace}
 .field-hint{font-family:'DM Mono', monospace;font-size:.62rem;color:#777;letter-spacing:.5px;line-height:1.4}
+.toggle-check{display:flex;align-items:center;gap:.45rem;font-size:.74rem;color:#CCC;cursor:pointer;margin-top:.2rem;user-select:none}
+.toggle-check:hover{color:#F0F0F0}
+.toggle-check input[type="checkbox"]{width:14px;height:14px;min-height:auto;padding:0;margin:0;accent-color:#E91E8C;cursor:pointer;flex-shrink:0}
 
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .stat{background:#1E1E1E;border:1px solid #2A2A2A;border-radius:8px;padding:.55rem .7rem}
