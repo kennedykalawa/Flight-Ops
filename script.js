@@ -831,9 +831,13 @@ document.getElementById('btnPreviewPdf').addEventListener('click',()=>{
 
 // Tracking Report
 
-let trackingRows = [];       // processed rows: {timestamp, date, utc, callsign, position, altitude, speed, direction}
+let trackingRawRows = [];    // full unprocessed telemetry rows from uploaded files
+let trackingRows = [];       // active interval-filtered rows: {timestamp, date, utc, callsign, position, altitude, speed, direction}
 let trackingExtraCols = [];  // extra user columns: [{label}]
-let trackingSpacers = new Set(); // indices of rows that have a spacer after them
+let trackingSpacers = new Set(); // indices of rows that have a manual spacer before them
+let trackingUtcIntervalMins = 15; // default 15-minute UTC interval (0 = all records)
+let trackingKeepLastPoint = false; // whether to always include final point per callsign
+let trackingCallsignSpacers = true; // automatic blank space row after every callsign
 let trackingFilter = '';
 let trackingFilterCol = '';
 let trackingSortCol = null;
