@@ -1207,7 +1207,10 @@ function getFilteredTracking() {
   let res = trackingRows.map((r,i)=>({...r,_i:i}));
   if (trackingFilter||trackingFilterCol) {
     const q=trackingFilter.toLowerCase();
-    res=res.filter(r=>{ if(trackingFilterCol) return (r[trackingFilterCol.toLowerCase()]||'').toLowerCase().includes(q); return TRACKING_FIELDS.some(k=>(r[k]||'').toLowerCase().includes(q)); });
+    res=res.filter(r=>{
+      if(trackingFilterCol) return (r[trackingFilterCol.toLowerCase()]||'').toLowerCase().includes(q);
+      return TRACKING_FIELDS.some(k=>(r[k]||'').toLowerCase().includes(q)) || (r.extras && r.extras.some(ex=>(ex||'').toLowerCase().includes(q)));
+    });
   }
   if (trackingSortCol!==null) {
     const isExtra = trackingSortCol >= TRACKING_FIELDS.length;
@@ -1220,10 +1223,16 @@ function getFilteredTracking() {
       if (!isExtra && (key==='timestamp'||key==='altitude'||key==='speed'||key==='direction')) {
         va=parseFloat(va)||0;vb=parseFloat(vb)||0;
         diff=trackingSortDir==='asc'?va-vb:vb-va;
+      } else if (!isExtra && (key==='date'||key==='utc')) {
+        const ta=getTrackingRowUtcSeconds(a), tb=getTrackingRowUtcSeconds(b);
+        if (ta!==null && tb!==null) diff=trackingSortDir==='asc'?ta-tb:tb-ta;
+        else diff=trackingSortDir==='asc'?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
       } else {
         diff=trackingSortDir==='asc'?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
       }
       if (diff!==0) return diff;
+      const ta=getTrackingRowUtcSeconds(a), tb=getTrackingRowUtcSeconds(b);
+      if (ta!==null && tb!==null) return ta-tb;
       return (parseFloat(a.timestamp)||0)-(parseFloat(b.timestamp)||0);
     });
   }
@@ -1333,6 +1342,20 @@ document.querySelector('#tracking-table tbody')?.addEventListener('input',e=>{
     trackingRows[idx].extras[exi] = td.textContent.trim();
   } else {
     trackingRows[idx][field]=td.textContent.trim();
+    if(field==='timestamp'||field==='date'||field==='utc'){
+      trackingRows[idx]._utcSec = null;
+      trackingRows[idx]._utcSec = getTrackingRowUtcSeconds(trackingRows[idx]);
+    }
+    if(field==='callsign'){
+      updateTrackingStats(getFilteredTracking());
+    }
+  }
+});
+document.querySelector('#tracking-table tbody')?.addEventListener('focusout',e=>{
+  const td=e.target; if(!td.hasAttribute('data-i'))return;
+  const field=td.getAttribute('data-field');
+  if(field==='callsign'){
+    renderTrackingPreview();
   }
 });
 document.querySelector('#tracking-table thead')?.addEventListener('click',e=>{
