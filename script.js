@@ -919,6 +919,27 @@ function parseTimeStringToSeconds(utcStr) {
   return null;
 }
 
+function getTrackingRowUtcSeconds(row) {
+  if (!row) return null;
+  if (typeof row._utcSec === 'number' && !isNaN(row._utcSec)) return row._utcSec;
+  if (row.timestamp !== undefined && row.timestamp !== null && String(row.timestamp).trim() !== '') {
+    const tsNum = Number(String(row.timestamp).trim());
+    if (isFinite(tsNum) && tsNum > 0) {
+      if (tsNum > 1e11) return Math.floor(tsNum / 1000);
+      if (tsNum > 1e8) return Math.floor(tsNum);
+    }
+  }
+  const daySec = parseDateStringToUtcMidnight(row.date);
+  const timeSec = parseTimeStringToSeconds(row.utc);
+  if (daySec !== null && timeSec !== null) return daySec + timeSec;
+  if (timeSec !== null) return timeSec;
+  if (row.utc) {
+    const parsed = Date.parse(String(row.utc).trim());
+    if (!isNaN(parsed)) return Math.floor(parsed / 1000);
+  }
+  return null;
+}
+
 // Process raw rows
 function processTrackingFile(raw, filename) {
   const rows = [];
